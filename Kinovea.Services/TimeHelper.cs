@@ -46,48 +46,70 @@ namespace Kinovea.Services
             switch (format)
             {
                 case TimecodeFormat.ClassicTime:
+                {
                     outputTimeCode = MillisecondsToTimecode(milliseconds, precision);
                     break;
+                }
                 case TimecodeFormat.Frames:
+                {
                     outputTimeCode = frameString;
                     break;
+                }
                 case TimecodeFormat.Milliseconds:
-                    outputTimeCode = String.Format("{0}", (int)Math.Round(milliseconds));
+                {
+                    outputTimeCode = String.Format("{0}", (long)Math.Round(milliseconds));
                     if (symbol)
                         outputTimeCode += " ms";
                     break;
+                }
                 case TimecodeFormat.Microseconds:
-                    outputTimeCode = String.Format("{0}", (int)Math.Round(milliseconds * 1000));
+                {
+                    outputTimeCode = String.Format("{0}", (long)Math.Round(milliseconds * 1000));
                     if (symbol)
                         outputTimeCode += " µs";
                     break;
+                }
                 case TimecodeFormat.TenThousandthOfHours:
+                {
                     // 1 Ten Thousandth of Hour = 360 ms.
                     double inTenThousandsOfAnHour = milliseconds / 360.0;
-                    outputTimeCode = String.Format("{0}:{1:00}", (int)inTenThousandsOfAnHour, Math.Floor((inTenThousandsOfAnHour - (int)inTenThousandsOfAnHour) * 100));
+                    long integerPart = (long)inTenThousandsOfAnHour;
+                    outputTimeCode = String.Format("{0}:{1:00}", integerPart, Math.Floor((inTenThousandsOfAnHour - integerPart) * 100));
                     break;
+                }
                 case TimecodeFormat.HundredthOfMinutes:
+                {
                     // 1 Hundredth of minute = 600 ms.
                     double inHundredsOfAMinute = milliseconds / 600.0;
-                    outputTimeCode = String.Format("{0}:{1:00}", (int)inHundredsOfAMinute, Math.Floor((inHundredsOfAMinute - (int)inHundredsOfAMinute) * 100));
+                    long integerPart = (long)inHundredsOfAMinute;
+                    outputTimeCode = String.Format("{0}:{1:00}", integerPart, Math.Floor((inHundredsOfAMinute - integerPart) * 100));
                     break;
+                }
                 case TimecodeFormat.TimeAndFrames:
+                {
                     String timeString = MillisecondsToTimecode(milliseconds, precision);
                     outputTimeCode = String.Format("{0} ({1})", timeString, frameString);
                     break;
+                }
                 case TimecodeFormat.Normalized:
+                {
                     // 1.0 is the coordinate of the last frame.
                     int magnitude = (int)Math.Ceiling(Math.Log10(totalFrames));
                     string outputFormat = string.Format("{{0:0.{0}}}", new string('0', magnitude));
                     double normalized = timestamps / durationTimestamps;
                     outputTimeCode = String.Format(outputFormat, normalized);
                     break;
+                }
                 case TimecodeFormat.Timestamps:
-                    outputTimeCode = String.Format("{0}", (int)timestamps);
+                {
+                    outputTimeCode = String.Format("{0}", timestamps);
                     break;
+                }
                 default:
+                {
                     outputTimeCode = MillisecondsToTimecode(milliseconds, precision);
                     break;
+                }
             }
 
             return outputTimeCode;
