@@ -1789,7 +1789,7 @@ ReadResult VideoReaderFFMpeg::ReadFrameThumbnail(int64_t targetTimestamp)
     if (res < 0)
     {
         LogFFMpegError("SeekTo", res);
-        log->ErrorFormat("Error trying to seek to: [{1}]", targetTimestamp);
+        log->ErrorFormat("Error trying to seek to: [{0}]", targetTimestamp);
     }
 
     // Get the first frame after the seek.
@@ -1896,7 +1896,7 @@ ReadResult VideoReaderFFMpeg::ReadFrameSeek(int64_t targetTimestamp, bool doSeek
         if (res < 0)
         {
             LogFFMpegError("SeekTo", res);
-            log->ErrorFormat("Error trying to seek to: [~{1}]", targetTimestamp);
+            log->ErrorFormat("Error trying to seek to: [~{0}]", targetTimestamp);
             return ReadResult::UnknownError;
         }
     }
