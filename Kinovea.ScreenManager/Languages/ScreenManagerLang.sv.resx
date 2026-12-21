@@ -128,10 +128,10 @@
     <value>Kalibrera Längd</value>
   </data>
   <data name="dlgDiapoExport_LabelFrequencyHundredth" xml:space="preserve">
-    <value>Längd på varje nyckelbild : {0} hundradels sekunder</value>
+    <value>Längd på varje nyckelbild: {0} hundradels sekunder.</value>
   </data>
   <data name="dlgDiapoExport_LabelFrequencySeconds" xml:space="preserve">
-    <value>Längd på varje nyckelbild : {0:0.00} sekunder</value>
+    <value>Längd på varje nyckelbild: {0:0.00} sekunder.</value>
   </data>
   <data name="dlgExportSpreadsheet_Title" xml:space="preserve">
     <value>Spara data som kalkylbladsdokument</value>
@@ -164,7 +164,7 @@
     <value>Filnamnet innehåller ogiltiga tecken.\n Kan ej innehålla följande tecken:\n \ / : * ? " &lt; &gt;</value>
   </data>
   <data name="Error_SaveMovie_FileError" xml:space="preserve">
-    <value>Kan inte skriva fil.\nHar du rättighet att skriva i målmapp eller används filen av någon?</value>
+    <value>Det gick inte att skriva filen.\nKontrollera att du har skrivrättigheter till målmappen och att filen inte används just nu.</value>
   </data>
   <data name="Error_SaveMovie_Title" xml:space="preserve">
     <value>Kinovea - Kan inte spara video. </value>
@@ -200,7 +200,7 @@
     <value>Konfiguration…</value>
   </data>
   <data name="Generic_FontSizePicker" xml:space="preserve">
-    <value>Fontstorlek</value>
+    <value>Teckenstorlek:</value>
   </data>
   <data name="Generic_Opacity" xml:space="preserve">
     <value>Transparens</value>
@@ -257,7 +257,7 @@
     <value>Fot</value>
   </data>
   <data name="LengthUnit_Yards" xml:space="preserve">
-    <value>Yards</value>
+    <value>Yard</value>
   </data>
   <data name="LoadMovie_CodecNotFound" xml:space="preserve">
     <value>Fel: Kan ej öppna filen : videoformat stöds ej.</value>
@@ -320,7 +320,7 @@
     <value>Två uppspelningsfönster</value>
   </data>
   <data name="mnuFormat" xml:space="preserve">
-    <value>Bildformat</value>
+    <value>Bildförhållande</value>
   </data>
   <data name="mnuFormatAuto" xml:space="preserve">
     <value>Automatisk Igenkänning</value>
@@ -338,7 +338,7 @@
     <value>Dölj</value>
   </data>
   <data name="mnuImportImage" xml:space="preserve">
-    <value>Importera Bild...</value>
+    <value>Importera bild…</value>
   </data>
   <data name="mnuMagnifierDirect" xml:space="preserve">
     <value>Byt till direkt zoom</value>
@@ -356,7 +356,7 @@
     <value>Ett uppspelningsfönster</value>
   </data>
   <data name="mnuOpenVideo" xml:space="preserve">
-    <value>Öppna Video Fil</value>
+    <value>Öppna video…</value>
   </data>
   <data name="mnuSwapScreens" xml:space="preserve">
     <value>Byt videonas platser</value>
@@ -1035,5 +1035,716 @@
   </data>
   <data name="mnuSortBy" xml:space="preserve">
     <value>Sortera efter</value>
+  </data>
+  <data name="dlgTimebase_InfoUser" xml:space="preserve">
+    <value>Detta alternativ anger den referensbildfrekvens som Kinovea använder för att spela upp videon. Använd det om videon anger fel bildfrekvens eller om Kinovea inte kan läsa den. </value>
+  </data>
+  <data name="dlgConfigureTrajectory_ExtraData_CentripetalAcceleration" xml:space="preserve">
+    <value>Centripetalacceleration</value>
+  </data>
+  <data name="dlgCalibrateLine_CoordinateSystemAlignment" xml:space="preserve">
+    <value>Koordinatsystemets orientering:</value>
+  </data>
+  <data name="dlgCalibrateLine_AxesImage" xml:space="preserve">
+    <value>Justerat efter bildens axlar</value>
+  </data>
+  <data name="dlgCalibratePlane_Title" xml:space="preserve">
+    <value>Planskalibrering</value>
+  </data>
+  <data name="dlgCameraCalibration_DistortionCoefficients" xml:space="preserve">
+    <value>Distorsionskoefficienter</value>
+  </data>
+  <data name="dlgCameraCalibration_CameraIntrinsics" xml:space="preserve">
+    <value>Kamerans inre parametrar</value>
+  </data>
+  <data name="dlgCameraCalibration_lblFocalLength" xml:space="preserve">
+    <value>Brännvidd (mm):</value>
+  </data>
+  <data name="DrawingName_ArrowDash" xml:space="preserve">
+    <value>Pil – streckad</value>
+  </data>
+  <data name="DrawingName_ArrowSquiggly" xml:space="preserve">
+    <value>Pil – vågig</value>
+  </data>
+  <data name="DrawingName_ArrowCurve" xml:space="preserve">
+    <value>Pil – böjd</value>
+  </data>
+  <data name="DrawingName_ArrowPolyline" xml:space="preserve">
+    <value>Pil – polylinje</value>
+  </data>
+  <data name="DrawingName_ArrowPolylineDash" xml:space="preserve">
+    <value>Pil – streckad polylinje</value>
+  </data>
+  <data name="DrawingName_ArrowPolylineSquiggly" xml:space="preserve">
+    <value>Pil – vågig polylinje</value>
+  </data>
+  <data name="DrawingName_CSVL" xml:space="preserve">
+    <value>Central sakral vertikallinje</value>
+  </data>
+  <data name="DrawingName_Polyline" xml:space="preserve">
+    <value>Polylinje</value>
+  </data>
+  <data name="DrawingName_DistortionGrid" xml:space="preserve">
+    <value>Distorsionsrutnät</value>
+  </data>
+  <data name="DrawingName_Goniometer" xml:space="preserve">
+    <value>Vinkelmätare</value>
+  </data>
+  <data name="DrawingName_Bikefit" xml:space="preserve">
+    <value>Cykelinställning</value>
+  </data>
+  <data name="DrawingName_Genu" xml:space="preserve">
+    <value>Knä</value>
+  </data>
+  <data name="DrawingName_AngleToVertical" xml:space="preserve">
+    <value>Vinkel mot lodlinjen</value>
+  </data>
+  <data name="DrawingName_AngleToHorizontal" xml:space="preserve">
+    <value>Vinkel mot vågräta linjen</value>
+  </data>
+  <data name="DrawingName_HumanModel2" xml:space="preserve">
+    <value>Människomodell (2)</value>
+  </data>
+  <data name="DrawingName_TestGrid" xml:space="preserve">
+    <value>Kamerans testrutnät</value>
+  </data>
+  <data name="Error_Capture_DirectoryNotCreated_Title" xml:space="preserve">
+    <value>Katalogen skapades inte</value>
+  </data>
+  <data name="Error_Capture_DirectoryNotCreated_Text" xml:space="preserve">
+    <value>Det gick inte att skapa inspelningskatalogen.\nKontrollera att den pekar på en giltig lagringsplats.</value>
+  </data>
+  <data name="Generic_SaveKVAAs" xml:space="preserve">
+    <value>Spara markeringar som …</value>
+  </data>
+  <data name="Generic_TrackShapePicker" xml:space="preserve">
+    <value>Linjens form:</value>
+  </data>
+  <data name="FileFilter_AllSupported" xml:space="preserve">
+    <value>Alla format som stöds</value>
+  </data>
+  <data name="mnuHideBefore" xml:space="preserve">
+    <value>Dölj före den här punkten</value>
+  </data>
+  <data name="mnuShowBefore" xml:space="preserve">
+    <value>Visa före den här punkten</value>
+  </data>
+  <data name="mnuHideAfter" xml:space="preserve">
+    <value>Dölj efter den här punkten</value>
+  </data>
+  <data name="mnuShowAfter" xml:space="preserve">
+    <value>Visa efter den här punkten</value>
+  </data>
+  <data name="mnuCopyToClipboard" xml:space="preserve">
+    <value>Kopiera till urklipp</value>
+  </data>
+  <data name="mnuCopyImageToClipboard" xml:space="preserve">
+    <value>Kopiera bilden till urklipp</value>
+  </data>
+  <data name="mnuSignedAngle" xml:space="preserve">
+    <value>Signerad vinkel</value>
+  </data>
+  <data name="mnuSupplementaryAngle" xml:space="preserve">
+    <value>Supplementvinkel</value>
+  </data>
+  <data name="mnuFlipHorizontally" xml:space="preserve">
+    <value>Vänd horisontellt</value>
+  </data>
+  <data name="mnuFlipVertically" xml:space="preserve">
+    <value>Vänd vertikalt</value>
+  </data>
+  <data name="mnuMarkTimeAsOrigin" xml:space="preserve">
+    <value>Markera aktuell tid som tidsursprung</value>
+  </data>
+  <data name="mnuMarkTimeAsOriginClock" xml:space="preserve">
+    <value>Markera aktuell tid som tidsursprung för den här klockan</value>
+  </data>
+  <data name="mnuOpenReplayWatcher" xml:space="preserve">
+    <value>Öppna övervakaren för uppspelningsmappen …</value>
+  </data>
+  <data name="mnuThumbnailForget" xml:space="preserve">
+    <value>Glöm anpassade inställningar</value>
+  </data>
+  <data name="mnuThumbnailLocate" xml:space="preserve">
+    <value>Lokalisera filen i Utforskaren</value>
+  </data>
+  <data name="mnuPolyline_FinishHere" xml:space="preserve">
+    <value>Avsluta polylinjen här</value>
+  </data>
+  <data name="mnuPolyline_FinishAtPrevious" xml:space="preserve">
+    <value>Avsluta polylinjen vid föregående punkt</value>
+  </data>
+  <data name="mnuPolyline_CloseMenu" xml:space="preserve">
+    <value>Stäng menyn</value>
+  </data>
+  <data name="mnuCutDrawing" xml:space="preserve">
+    <value>Klipp ut ritobjekt</value>
+  </data>
+  <data name="mnuCopyDrawing" xml:space="preserve">
+    <value>Kopiera ritobjekt</value>
+  </data>
+  <data name="mnuPasteDrawing" xml:space="preserve">
+    <value>Klistra in ritobjekt</value>
+  </data>
+  <data name="mnuVisibilityDefault" xml:space="preserve">
+    <value>Standardtoning</value>
+  </data>
+  <data name="mnuVisibilityCustom" xml:space="preserve">
+    <value>Anpassad toning</value>
+  </data>
+  <data name="mnuVisibilityConfigure" xml:space="preserve">
+    <value>Konfigurera anpassad toning</value>
+  </data>
+  <data name="mnuPasteImage" xml:space="preserve">
+    <value>Klistra in bild från urklipp</value>
+  </data>
+  <data name="mnuShowArrow" xml:space="preserve">
+    <value>Visa pil</value>
+  </data>
+  <data name="mnuShowCircleCenter" xml:space="preserve">
+    <value>Visa cirkelns mittpunkt</value>
+  </data>
+  <data name="Toast_TriggerArmed" xml:space="preserve">
+    <value>Inspelningstrigger aktiverad</value>
+  </data>
+  <data name="Toast_TriggerDisarmed" xml:space="preserve">
+    <value>Inspelningstrigger inaktiverad</value>
+  </data>
+  <data name="Toast_AudioLost" xml:space="preserve">
+    <value>Ljudenheten förlorades</value>
+  </data>
+  <data name="ToolTip_DrawingToolSpotlight" xml:space="preserve">
+    <value>Strålkastare</value>
+  </data>
+  <data name="ToolTip_DrawingToolAutonumbers" xml:space="preserve">
+    <value>Automatisk numrering</value>
+  </data>
+  <data name="ToolTip_PauseCamera" xml:space="preserve">
+    <value>Pausa kameran</value>
+  </data>
+  <data name="ToolTip_StartCamera" xml:space="preserve">
+    <value>Starta kameran</value>
+  </data>
+  <data name="ToolTip_ConfigureCamera" xml:space="preserve">
+    <value>Konfigurera kameran</value>
+  </data>
+  <data name="FormCrashRecovery_Title" xml:space="preserve">
+    <value>Återställning efter krasch</value>
+  </data>
+  <data name="FormCrashRecovery_File" xml:space="preserve">
+    <value>Fil</value>
+  </data>
+  <data name="FormCrashRecovery_Info" xml:space="preserve">
+    <value>Följande projekt sparades inte korrekt men kan återställas:</value>
+  </data>
+  <data name="Infobar_Player_Observing" xml:space="preserve">
+    <value>Övervakar mapp: {0}</value>
+  </data>
+  <data name="Infobar_Player_StopWatcher" xml:space="preserve">
+    <value>Sluta övervaka mapp: {0}</value>
+  </data>
+  <data name="Infobar_Player_StartWatcher" xml:space="preserve">
+    <value>Börja övervaka mapp: {0}</value>
+  </data>
+  <data name="dlgCalibratePlane_AveragePixelSize" xml:space="preserve">
+    <value>Genomsnittlig pixelstorlek: {0}.</value>
+  </data>
+  <data name="dlgCalibratePlane_HelpPlane" xml:space="preserve">
+    <value>Ange längden på varje sida.</value>
+  </data>
+  <data name="formConfigureExport_ImageSequence" xml:space="preserve">
+    <value>Exportera bildsekvens</value>
+  </data>
+  <data name="formConfigureExport_SBS" xml:space="preserve">
+    <value>Exportera sida vid sida</value>
+  </data>
+  <data name="formConfigureKinogram_CropSize" xml:space="preserve">
+    <value>Beskärningsstorlek:</value>
+  </data>
+  <data name="formConfigureKinogram_lblFrameInterval" xml:space="preserve">
+    <value>Bildintervall: {0:0.000} ms</value>
+  </data>
+  <data name="formConfigureKinogram_lblTotal" xml:space="preserve">
+    <value>Bildrutor: {0}</value>
+  </data>
+  <data name="formConfigureKinogram_Title" xml:space="preserve">
+    <value>Konfigurera kinogram</value>
+  </data>
+  <data name="lblConfig_ImageSize" xml:space="preserve">
+    <value>Bildstorlek:</value>
+  </data>
+  <data name="mnuAction_Chrono_DeleteSection" xml:space="preserve">
+    <value>Ta bort aktuellt tidsavsnitt</value>
+  </data>
+  <data name="mnuAction_Chrono_DeleteTimes" xml:space="preserve">
+    <value>Ta bort alla tider</value>
+  </data>
+  <data name="mnuAction_Chrono_MoveCurrentEnd" xml:space="preserve">
+    <value>Flytta slutet av det aktuella tidsavsnittet till den här bildrutan</value>
+  </data>
+  <data name="mnuAction_Chrono_MoveCurrentStart" xml:space="preserve">
+    <value>Flytta början av det aktuella tidsavsnittet till den här bildrutan</value>
+  </data>
+  <data name="mnuAction_Chrono_MoveNextSplit" xml:space="preserve">
+    <value>Flytta nästa delningspunkt till den här bildrutan</value>
+  </data>
+  <data name="mnuAction_Chrono_MoveNextStart" xml:space="preserve">
+    <value>Flytta början av nästa avsnitt till den här bildrutan</value>
+  </data>
+  <data name="mnuAction_Chrono_MovePrevEnd" xml:space="preserve">
+    <value>Flytta slutet av föregående tidsavsnitt till den här bildrutan</value>
+  </data>
+  <data name="mnuAction_Chrono_MovePrevSplit" xml:space="preserve">
+    <value>Flytta föregående delningspunkt till den här bildrutan</value>
+  </data>
+  <data name="mnuAction_Chrono_Split" xml:space="preserve">
+    <value>Dela: avsluta det aktuella tidsavsnittet vid den här bildrutan och börja ett nytt</value>
+  </data>
+  <data name="mnuAction_Chrono_Start" xml:space="preserve">
+    <value>Börja ett nytt tidsavsnitt vid den här bildrutan</value>
+  </data>
+  <data name="mnuAction_Chrono_Stop" xml:space="preserve">
+    <value>Stoppa: avsluta det aktuella tidsavsnittet vid den här bildrutan</value>
+  </data>
+  <data name="mnuAction_Kinogram_Interpolate" xml:space="preserve">
+    <value>Interpolera rutor</value>
+  </data>
+  <data name="mnuAction_Kinogram_ResetAllTiles" xml:space="preserve">
+    <value>Återställ alla rutor</value>
+  </data>
+  <data name="mnuAction_Kinogram_ResetLabelPositions" xml:space="preserve">
+    <value>Återställ etiketternas positioner</value>
+  </data>
+  <data name="mnuAction_Kinogram_ResetTile" xml:space="preserve">
+    <value>Återställ den här rutan</value>
+  </data>
+  <data name="mnuDemosaic" xml:space="preserve">
+    <value>Färgrekonstruktion</value>
+  </data>
+  <data name="mnuExitFilter" xml:space="preserve">
+    <value>Avsluta {0}</value>
+  </data>
+  <data name="mnuExport_Document" xml:space="preserve">
+    <value>Exportera dokument</value>
+  </data>
+  <data name="mnuExport_Image" xml:space="preserve">
+    <value>Exportera bilder</value>
+  </data>
+  <data name="mnuExport_Images_Keys" xml:space="preserve">
+    <value>Nyckelbilder …</value>
+  </data>
+  <data name="mnuExport_Images_Sequence" xml:space="preserve">
+    <value>Bildsekvens …</value>
+  </data>
+  <data name="mnuExport_Images_SideBySide" xml:space="preserve">
+    <value>Sida vid sida …</value>
+  </data>
+  <data name="mnuExport_Spreadsheet" xml:space="preserve">
+    <value>Exportera kalkylblad</value>
+  </data>
+  <data name="mnuExport_Spreadsheet_ChronoCSV" xml:space="preserve">
+    <value>Tidtagning som CSV …</value>
+  </data>
+  <data name="mnuExport_Spreadsheet_TrajectoryCSV" xml:space="preserve">
+    <value>Bana som CSV …</value>
+  </data>
+  <data name="mnuExport_Video" xml:space="preserve">
+    <value>Exportera video</value>
+  </data>
+  <data name="mnuExport_Video_SideBySide" xml:space="preserve">
+    <value>Sida vid sida …</value>
+  </data>
+  <data name="mnuExport_Video_Slideshow" xml:space="preserve">
+    <value>Bildspel som video …</value>
+  </data>
+  <data name="mnuExport_Video_WithPauses" xml:space="preserve">
+    <value>Video med pauser …</value>
+  </data>
+  <data name="mnuLensCalibration" xml:space="preserve">
+    <value>Linskalibrering</value>
+  </data>
+  <data name="mnuMagnifierUnfreeze" xml:space="preserve">
+    <value>Lås upp</value>
+  </data>
+  <data name="mnuMeasure_Chrono_Cumul" xml:space="preserve">
+    <value>Kumulativ tid</value>
+  </data>
+  <data name="mnuMeasure_Chrono_Tag" xml:space="preserve">
+    <value>Märkning</value>
+  </data>
+  <data name="mnuMeasure_FrameNumber" xml:space="preserve">
+    <value>Bildrutenummer</value>
+  </data>
+  <data name="mnuMeasure_Stopwatch" xml:space="preserve">
+    <value>Tidtagarur</value>
+  </data>
+  <data name="mnuOptions_Kinogram_AutoInterpolate" xml:space="preserve">
+    <value>Interpolera automatiskt</value>
+  </data>
+  <data name="mnuOptions_Kinogram_RightToLeft" xml:space="preserve">
+    <value>Från höger till vänster</value>
+  </data>
+  <data name="mnuOptions_Kinogram_ShowBorder" xml:space="preserve">
+    <value>Visa kant</value>
+  </data>
+  <data name="mnuOptions_Trajectory_Interactive" xml:space="preserve">
+    <value>Interaktiv bana</value>
+  </data>
+  <data name="mnuOptions_Trajectory_SeeFuture" xml:space="preserve">
+    <value>Visa framtiden</value>
+  </data>
+  <data name="mnuOptions_Trajectory_ShowKeyImageLabels" xml:space="preserve">
+    <value>Visa nyckelbildsetiketter</value>
+  </data>
+  <data name="mnuOptions_Trajectory_ShowRotationCircle" xml:space="preserve">
+    <value>Visa bäst anpassade cirkel</value>
+  </data>
+  <data name="mnuOptions_Trajectory_ShowTrackLabel" xml:space="preserve">
+    <value>Visa banetikett</value>
+  </data>
+  <data name="mnuOptions_Trajectory_UseKeyImageColors" xml:space="preserve">
+    <value>Använd nyckelbildsfärger</value>
+  </data>
+  <data name="mnuThumbnail_MoveToCurrentTime" xml:space="preserve">
+    <value>Flytta till aktuell tid</value>
+  </data>
+  <data name="mnuTimeCalibration" xml:space="preserve">
+    <value>Tidskalibrering …</value>
+  </data>
+  <data name="mnuTimeSections" xml:space="preserve">
+    <value>Tidsavsnitt</value>
+  </data>
+  <data name="mnuOptions_CoordinateSystem_ShowGraduations" xml:space="preserve">
+    <value>Visa graderingar</value>
+  </data>
+  <data name="mnuOptions_CoordinateSystem_ShowGrid" xml:space="preserve">
+    <value>Visa rutnät</value>
+  </data>
+  <data name="mnuOptions_TestGrid_ShowFrame" xml:space="preserve">
+    <value>Visa bildruta</value>
+  </data>
+  <data name="mnuOptions_TestGrid_ShowHorizontalAxis" xml:space="preserve">
+    <value>Visa horisontell axel</value>
+  </data>
+  <data name="mnuOptions_TestGrid_ShowThirds" xml:space="preserve">
+    <value>Visa 3x3-rutnät</value>
+  </data>
+  <data name="mnuOptions_TestGrid_ShowVerticalAxis" xml:space="preserve">
+    <value>Visa vertikal axel</value>
+  </data>
+  <data name="DrawingCounter_AddBeat" xml:space="preserve">
+    <value>Lägg till taktslag</value>
+  </data>
+  <data name="DrawingCounter_DeleteBeat" xml:space="preserve">
+    <value>Ta bort taktslag</value>
+  </data>
+  <data name="DrawingCounter_DeleteAllBeats" xml:space="preserve">
+    <value>Ta bort alla taktslag</value>
+  </data>
+  <data name="DrawingCounter_ZeroBasedNumbering" xml:space="preserve">
+    <value>Numrering från noll</value>
+  </data>
+  <data name="DrawingCoordinateSystem_AlignToCalibrationObject" xml:space="preserve">
+    <value>Justera efter kalibreringsobjekt</value>
+  </data>
+  <data name="DrawingPlane_ShowVerticalLine" xml:space="preserve">
+    <value>Visa vertikal linje</value>
+  </data>
+  <data name="DrawingPlane_ShowHorizontalLine" xml:space="preserve">
+    <value>Visa horisontell linje</value>
+  </data>
+  <data name="FormCalibratePlane_FlipXAxis" xml:space="preserve">
+    <value>Vänd X-axeln</value>
+  </data>
+  <data name="FormCalibratePlane_FlipYAxis" xml:space="preserve">
+    <value>Vänd Y-axeln</value>
+  </data>
+  <data name="FormCalibratePlane_Rotate90" xml:space="preserve">
+    <value>Rotera 90°</value>
+  </data>
+  <data name="FormCalibratePlane_DecimalPlaces" xml:space="preserve">
+    <value>Decimaler</value>
+  </data>
+  <data name="FormCalibrationValidation_CalibrationValidation" xml:space="preserve">
+    <value>Kalibreringsvalidering</value>
+  </data>
+  <data name="FormCalibrationValidation_LensCalibration" xml:space="preserve">
+    <value>Linskalibrering: {0}</value>
+  </data>
+  <data name="FormCalibrationValidation_PlaneCalibration" xml:space="preserve">
+    <value>Plankalibrering: {0}</value>
+  </data>
+  <data name="FormCalibrationValidation_ControlPoints" xml:space="preserve">
+    <value>Kontrollpunkter</value>
+  </data>
+  <data name="FormCalibrationValidation_ValidationMode" xml:space="preserve">
+    <value>Valideringsläge</value>
+  </data>
+  <data name="FormCalibrationValidation_Fix3D" xml:space="preserve">
+    <value>Ändra alla axlar och kontrollera markörens position i bilden</value>
+  </data>
+  <data name="FormCalibrationValidation_Fix1D" xml:space="preserve">
+    <value>Ändra en axel och kontrollera de andra två</value>
+  </data>
+  <data name="FormCalibrationValidation_Compute3D" xml:space="preserve">
+    <value>3D-positioner beräknade från de två vyerna</value>
+  </data>
+  <data name="FormCalibrationValidation_CameraPositionXYZ" xml:space="preserve">
+    <value>Kameraposition ({0}): X:{1}, Y:{2}, Z:{3}</value>
+  </data>
+  <data name="FormCalibrationValidation_DistanceToOrigin" xml:space="preserve">
+    <value>Avstånd till origo ({0}): {1}</value>
+  </data>
+  <data name="ScreenManagerKernel_LensCalibration_LensCalibrationMode" xml:space="preserve">
+    <value>Läge för linskalibrering</value>
+  </data>
+  <data name="ScreenManagerKernel_LensCalibration_ManualEstimation" xml:space="preserve">
+    <value>Manuell uppskattning …</value>
+  </data>
+  <data name="ScreenManagerKernel_LensCalibration_CalibrationValidation" xml:space="preserve">
+    <value>Kalibreringsvalidering …</value>
+  </data>
+  <data name="FormBackgroundColor_BackgroundProperties" xml:space="preserve">
+    <value>Bakgrundsegenskaper</value>
+  </data>
+  <data name="FormConfigureCameraMotion_ConfigureCameraMotionEstimation" xml:space="preserve">
+    <value>Konfigurera uppskattning av kamerarörelse</value>
+  </data>
+  <data name="FormConfigureCameraMotion_FeatureType" xml:space="preserve">
+    <value>Typ av bildpunktsegenskap:</value>
+  </data>
+  <data name="FormConfigureCameraMotion_FeaturesPerFrame" xml:space="preserve">
+    <value>Bildpunktsegenskaper per bildruta:</value>
+  </data>
+  <data name="VideoFilterCameraMotion_RunCameraMotionEstimation" xml:space="preserve">
+    <value>Uppskatta kamerarörelse</value>
+  </data>
+  <data name="VideoFilterCameraMotion_FindFeatures" xml:space="preserve">
+    <value>Hitta bildpunktsegenskaper</value>
+  </data>
+  <data name="VideoFilterCameraMotion_MatchFeatures" xml:space="preserve">
+    <value>Matcha bildpunktsegenskaper</value>
+  </data>
+  <data name="VideoFilterCameraMotion_FindHomographies" xml:space="preserve">
+    <value>Hitta homografier</value>
+  </data>
+  <data name="VideoFilterCameraMotion_BundleAdjustment" xml:space="preserve">
+    <value>Strålknippeutjämning</value>
+  </data>
+  <data name="VideoFilterCameraMotion_BuildTracks" xml:space="preserve">
+    <value>Bygg banor</value>
+  </data>
+  <data name="VideoFilterCameraMotion_DeleteTrackingData" xml:space="preserve">
+    <value>Ta bort spårningsdata</value>
+  </data>
+  <data name="VideoFilterCameraMotion_ShowPoints" xml:space="preserve">
+    <value>Visa punkter</value>
+  </data>
+  <data name="VideoFilterCameraMotion_ShowInliers" xml:space="preserve">
+    <value>Visa inliers</value>
+  </data>
+  <data name="VideoFilterCameraMotion_ShowOutliers" xml:space="preserve">
+    <value>Visa outliers</value>
+  </data>
+  <data name="VideoFilterCameraMotion_ShowMotionField" xml:space="preserve">
+    <value>Visa rörelsefält</value>
+  </data>
+  <data name="VideoFilterCameraMotion_ShowFrameTransforms" xml:space="preserve">
+    <value>Visa bildrutetransformer</value>
+  </data>
+  <data name="VideoFilterCameraMotion_ShowTracks" xml:space="preserve">
+    <value>Visa banor</value>
+  </data>
+  <data name="FormConfigureLensCalibration_ConfigureLensCalibration" xml:space="preserve">
+    <value>Konfigurera linskalibrering</value>
+  </data>
+  <data name="FormConfigureLensCalibration_MaxImages" xml:space="preserve">
+    <value>Maximalt antal bilder:</value>
+  </data>
+  <data name="FormConfigureLensCalibration_PatternSize" xml:space="preserve">
+    <value>Mönsterstorlek:</value>
+  </data>
+  <data name="FormConfigureLensCalibration_MaxIterations" xml:space="preserve">
+    <value>Maximalt antal iterationer:</value>
+  </data>
+  <data name="VideoFilterLensCalibration_RunLensCalibration" xml:space="preserve">
+    <value>Kalibrera linsen</value>
+  </data>
+  <data name="VideoFilterLensCalibration_DeleteCalibrationData" xml:space="preserve">
+    <value>Ta bort kalibreringsdata</value>
+  </data>
+  <data name="VideoFilterLensCalibration_ShowDetectedCorners" xml:space="preserve">
+    <value>Visa upptäckta hörn</value>
+  </data>
+  <data name="VideoFilterLensCalibration_ShowReprojectedCorners" xml:space="preserve">
+    <value>Visa återprojicerade hörn</value>
+  </data>
+  <data name="VideoFilterLensCalibration_CopyCalibrationData" xml:space="preserve">
+    <value>Kopiera kalibreringsdata</value>
+  </data>
+  <data name="VideoFilterLensCalibration_SaveCalibrationData" xml:space="preserve">
+    <value>Spara kalibreringsdata …</value>
+  </data>
+  <data name="FormCalibratePlane_OffsetAppliedToCoordinates" xml:space="preserve">
+    <value>Förskjutning tillämpad på koordinater ({0})</value>
+  </data>
+  <data name="StyleElement_FontSize_LabelSize" xml:space="preserve">
+    <value>Etikettstorlek</value>
+  </data>
+  <data name="StyleElement_Color_BorderColor" xml:space="preserve">
+    <value>Kantfärg</value>
+  </data>
+  <data name="StyleElement_Color_LabelColor" xml:space="preserve">
+    <value>Etikettfärg</value>
+  </data>
+  <data name="FormConfigureExportVideo_UseCurrentPlaybackSpeed" xml:space="preserve">
+    <value>Använd aktuell uppspelningshastighet: {0:0.00}</value>
+  </data>
+  <data name="filterName_CameraMotion" xml:space="preserve">
+    <value>Uppskattning av kamerarörelse</value>
+  </data>
+  <data name="filterName_LensCalibration" xml:space="preserve">
+    <value>Linskalibrering</value>
+  </data>
+  <data name="mnuConfigureCamera" xml:space="preserve">
+    <value>Konfigurera kameran …</value>
+  </data>
+  <data name="mnuSaveAsDefaultPlayerAnnotations" xml:space="preserve">
+    <value>Spara som standardmarkeringar för spelaren</value>
+  </data>
+  <data name="mnuSaveAsDefaultCaptureAnnotations" xml:space="preserve">
+    <value>Spara som standardmarkeringar för inspelning</value>
+  </data>
+  <data name="mnuUnloadAnnotations" xml:space="preserve">
+    <value>Avläs markeringar</value>
+  </data>
+  <data name="mnuReloadDefaultCaptureAnnotations" xml:space="preserve">
+    <value>Läs in standardmarkeringar för inspelning igen</value>
+  </data>
+  <data name="mnuReloadLinkedAnnotations" xml:space="preserve">
+    <value>Läs in länkade markeringar igen</value>
+  </data>
+  <data name="formPostRecordingCommand_Title" xml:space="preserve">
+    <value>Kommando efter inspelning</value>
+  </data>
+  <data name="formPostRecordingCommand_EnablePostRecordingCommand" xml:space="preserve">
+    <value>Aktivera kommando efter inspelning</value>
+  </data>
+  <data name="formPostRecordingCommand_InsertAVariable" xml:space="preserve">
+    <value>Infoga en variabel …</value>
+  </data>
+  <data name="formPostRecordingCommand_SaveAndContinue" xml:space="preserve">
+    <value>Spara och fortsätt</value>
+  </data>
+  <data name="mnuShowCircle" xml:space="preserve">
+    <value>Visa cirkel</value>
+  </data>
+  <data name="mnuOpenFolder" xml:space="preserve">
+    <value>Öppna mapp …</value>
+  </data>
+  <data name="mnuReloadDefaultPlayerAnnotations" xml:space="preserve">
+    <value>Läs in standardmarkeringar för spelaren igen</value>
+  </data>
+  <data name="formInsertContextVariable_Title" xml:space="preserve">
+    <value>Infoga kontextvariabel</value>
+  </data>
+  <data name="variable_CameraFrameRate" xml:space="preserve">
+    <value>Kamerans bildfrekvens</value>
+  </data>
+  <data name="variable_PathToVideoFile" xml:space="preserve">
+    <value>Sökväg till videofil</value>
+  </data>
+  <data name="variable_PathToCaptureFolder" xml:space="preserve">
+    <value>Sökväg till inspelningsmapp</value>
+  </data>
+  <data name="variable_FileNameWithExtension" xml:space="preserve">
+    <value>Filnamn med filändelse</value>
+  </data>
+  <data name="variable_FileNameWithoutExtension" xml:space="preserve">
+    <value>Filnamn utan filändelse</value>
+  </data>
+  <data name="variable_FileExtension" xml:space="preserve">
+    <value>Filändelse</value>
+  </data>
+  <data name="variable_AnnotationFileName" xml:space="preserve">
+    <value>Filnamn för markeringar</value>
+  </data>
+  <data name="variable_DateISO8601" xml:space="preserve">
+    <value>Datum (ISO 8601)</value>
+  </data>
+  <data name="variable_TimeISO8601" xml:space="preserve">
+    <value>Tid (ISO 8601)</value>
+  </data>
+  <data name="mnuVerticalLayout" xml:space="preserve">
+    <value>Vertikal layout</value>
+  </data>
+  <data name="tracking_Start" xml:space="preserve">
+    <value>Starta spårning</value>
+  </data>
+  <data name="tracking_Stop" xml:space="preserve">
+    <value>Stoppa spårning</value>
+  </data>
+  <data name="tracking_DeleteEndOfTracks" xml:space="preserve">
+    <value>Ta bort slutet av banor</value>
+  </data>
+  <data name="tracking_DeleteTracks" xml:space="preserve">
+    <value>Ta bort banor</value>
+  </data>
+  <data name="tracking_TrackingAlgorithm" xml:space="preserve">
+    <value>Spårningsalgoritm:</value>
+  </data>
+  <data name="tracking_MatchThreshold" xml:space="preserve">
+    <value>Matchningströskel:</value>
+  </data>
+  <data name="track_UpdateThreshold" xml:space="preserve">
+    <value>Uppdateringströskel:</value>
+  </data>
+  <data name="tracking_DeleteEndOfTrack" xml:space="preserve">
+    <value>Ta bort slutet av banan</value>
+  </data>
+  <data name="tooltip_PreviousKeyImage" xml:space="preserve">
+    <value>Föregående nyckelbild</value>
+  </data>
+  <data name="tooltip_NextKeyImage" xml:space="preserve">
+    <value>Nästa nyckelbild</value>
+  </data>
+  <data name="tooltip_ShowAllKeyImages" xml:space="preserve">
+    <value>Visa alla nyckelbilder</value>
+  </data>
+  <data name="tooltip_ViewIsDelayed" xml:space="preserve">
+    <value>Vyn är fördröjd</value>
+  </data>
+  <data name="tooltip_ViewIsLive" xml:space="preserve">
+    <value>Vyn visar livevideo</value>
+  </data>
+  <data name="tooltip_CaptureContext" xml:space="preserve">
+    <value>Inspelningskontext</value>
+  </data>
+  <data name="tooltip_DisableCaptureContext" xml:space="preserve">
+    <value>Inaktivera inspelningskontext</value>
+  </data>
+  <data name="tooltip_EnableCaptureContext" xml:space="preserve">
+    <value>Aktivera inspelningskontext</value>
+  </data>
+  <data name="tooltip_DelayInSeconds" xml:space="preserve">
+    <value>Fördröjning i sekunder</value>
+  </data>
+  <data name="tooltip_TotalLengthOfTheRecordingInSeconds" xml:space="preserve">
+    <value>Inspelningens totala längd i sekunder</value>
+  </data>
+  <data name="tooltip_TheCaptureTriggerIsArmed" xml:space="preserve">
+    <value>Inspelningstriggern är aktiverad</value>
+  </data>
+  <data name="tooltip_TheCaptureTriggerIsDisarmed" xml:space="preserve">
+    <value>Inspelningstriggern är inaktiverad</value>
+  </data>
+  <data name="cbSelectCaptureFolder" xml:space="preserve">
+    <value>Välj en inspelningsmapp</value>
+  </data>
+  <data name="infobar_Load0" xml:space="preserve">
+    <value>Laddar:{0}</value>
+  </data>
+  <data name="infobar_Drops0" xml:space="preserve">
+    <value>Tappade bildrutor:{0}</value>
   </data>
 </root>
