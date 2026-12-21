@@ -136,4 +136,13 @@
   <data name="tabCameras" xml:space="preserve">
     <value>Kameror</value>
   </data>
+  <data name="mnuSortBy" xml:space="preserve">
+    <value>Sortera efter</value>
+  </data>
+  <data name="mnuRemoveFromShortcuts" xml:space="preserve">
+    <value>Ta bort från genvägar</value>
+  </data>
+  <data name="navPane_FileSystem" xml:space="preserve">
+    <value>Filsystem</value>
+  </data>
 </root>
