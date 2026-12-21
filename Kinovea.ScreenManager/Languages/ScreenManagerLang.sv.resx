@@ -1033,4 +1033,7 @@
   <data name="mnuRotation" xml:space="preserve">
     <value>Rotering</value>
   </data>
+  <data name="mnuSortBy" xml:space="preserve">
+    <value>Sortera efter</value>
+  </data>
 </root>
