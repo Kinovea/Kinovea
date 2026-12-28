@@ -104,11 +104,14 @@ namespace Kinovea.ScreenManager
 
         public void ReloadCulture()
         {
-            toolTips.SetToolTip(btnRefresh, ScreenManagerLang.KinematicsPanel_Refresh);
+            toolTips.SetToolTip(chkStats, "Statistics");
+            toolTips.SetToolTip(chkDarkMode, "Dark mode");
             toolTips.SetToolTip(btnRefit, ScreenManagerLang.KinematicsPanel_Refit);
+            toolTips.SetToolTip(btnRefresh, ScreenManagerLang.KinematicsPanel_Refresh);
             toolTips.SetToolTip(btnClose, ScreenManagerLang.Generic_Close);
 
             btnExport.Text = ScreenManagerLang.KinematicsPanel_Export;
+
             mnuExportGraph.Text = ScreenManagerLang.DataAnalysis_ExportGraph;
             mnuExportGraphCopy.Text = ScreenManagerLang.mnuCopyToClipboard;
             mnuExportGraphSave.Text = ScreenManagerLang.DataAnalysis_SaveToFile;

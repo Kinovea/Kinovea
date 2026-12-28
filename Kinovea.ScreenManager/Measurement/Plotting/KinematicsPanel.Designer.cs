@@ -83,7 +83,7 @@ namespace Kinovea.ScreenManager
       this.chkDarkMode.FlatAppearance.BorderSize = 0;
       this.chkDarkMode.FlatAppearance.CheckedBackColor = System.Drawing.Color.LightSteelBlue;
       this.chkDarkMode.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-      this.chkDarkMode.Image = global::Kinovea.ScreenManager.Properties.Resources.invert_selection_16;
+      this.chkDarkMode.Image = global::Kinovea.ScreenManager.Properties.Resources.dark_mode;
       this.chkDarkMode.Location = new System.Drawing.Point(446, 1);
       this.chkDarkMode.Name = "chkDarkMode";
       this.chkDarkMode.Size = new System.Drawing.Size(25, 25);

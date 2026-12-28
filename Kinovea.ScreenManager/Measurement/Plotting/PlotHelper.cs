@@ -6,6 +6,7 @@ using OxyPlot.WindowsForms;
 using System.Windows.Forms;
 using System.Drawing;
 using Kinovea.Services;
+using OxyPlot;
 
 namespace Kinovea.ScreenManager
 {
@@ -60,7 +61,7 @@ namespace Kinovea.ScreenManager
             pngExporter.Width = width;
             pngExporter.Height = height;
             pngExporter.Resolution = 72;
-            pngExporter.Background = OxyPlot.OxyColors.White;
+            pngExporter.Background = plot.Model.Background;
             Bitmap bmp = pngExporter.ExportToBitmap(plot.Model);
             Clipboard.SetImage(bmp);
             bmp.Dispose();
