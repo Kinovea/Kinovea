@@ -9,7 +9,6 @@ using OxyPlot;
 using OxyPlot.Annotations;
 using OxyPlot.Axes;
 using OxyPlot.Series;
-using OxyPlot.WindowsForms;
 using Kinovea.ScreenManager.Languages;
 using Kinovea.Services;
 
@@ -591,16 +590,15 @@ namespace Kinovea.ScreenManager
             if (showStats)
             {
                 AddStatistics(model, selectedTrack, timeline);
-                model.IsLegendVisible = true;
-                model.LegendPlacement = LegendPlacement.Inside;
-                model.LegendPosition = LegendPosition.TopRight;
-                model.LegendBackground = OxyColor.FromAColor(200, OxyColors.White);
-                model.LegendBorder = OxyColors.Gray;
             }
-            else
-            {
-                model.IsLegendVisible = false;
-            }
+            
+            // Legend
+            model.IsLegendVisible = false;
+            // model.IsLegendVisible = true;
+            // model.LegendPlacement = LegendPlacement.Inside;
+            // model.LegendPosition = LegendPosition.TopRight;
+            // model.LegendBackground = OxyColor.FromAColor(200, OxyColors.White);
+            // model.LegendBorder = OxyColors.Gray;
 
             cursor = new LineAnnotation();
             cursor.Type = LineAnnotationType.Vertical;
@@ -621,7 +619,7 @@ namespace Kinovea.ScreenManager
             valueMarker.TextMargin = 4;
 
             UpdateValueMarker(model, cursor.X);
-
+            ApplyPlotTheme(model, chkDarkMode.Checked);
             return model;
         }
 
@@ -753,11 +751,11 @@ namespace Kinovea.ScreenManager
             mean.TextColor = color;
             model.Annotations.Add(mean);
 
-            model.Annotations.Add(CreateExtremumMarker(color, MarkerType.Triangle, timeline.MaximumTime, timeline.Maximum, ScreenManagerLang.KinematicsPanel_Max));
-            model.Annotations.Add(CreateExtremumMarker(color, MarkerType.Diamond, timeline.MinimumTime, timeline.Minimum, ScreenManagerLang.KinematicsPanel_Min));
+            AddExtremumMarker(model, color, MarkerType.Triangle, timeline.MaximumTime, timeline.Maximum, ScreenManagerLang.KinematicsPanel_Max, false);
+            AddExtremumMarker(model, color, MarkerType.Square, timeline.MinimumTime, timeline.Minimum, ScreenManagerLang.KinematicsPanel_Min, true);
         }
 
-        private static PointAnnotation CreateExtremumMarker(OxyColor color, MarkerType shape, double x, double y, string label)
+        private static void AddExtremumMarker(PlotModel model, OxyColor color, MarkerType shape, double x, double y, string label, bool isMinimum)
         {
             PointAnnotation marker = new PointAnnotation();
             marker.X = x;
@@ -765,9 +763,51 @@ namespace Kinovea.ScreenManager
             marker.Shape = shape;
             marker.Size = 5;
             marker.Fill = color;
-            marker.Text = label + " " + FormatValue(y);
-            marker.TextColor = color;
-            return marker;
+            marker.Stroke = color;
+            marker.StrokeThickness = 1.5;
+            model.Annotations.Add(marker);
+
+            TextAnnotation text = new TextAnnotation();
+            text.Text = label + " " + FormatValue(y);
+            text.TextPosition = new DataPoint(x, y);
+            text.TextColor = color;
+            text.StrokeThickness = 0;
+            text.TextHorizontalAlignment = OxyPlot.HorizontalAlignment.Center;
+            text.TextVerticalAlignment = isMinimum ? VerticalAlignment.Bottom : VerticalAlignment.Top;
+            text.Offset = new ScreenVector(0, isMinimum ? -12 : 12);
+
+            model.Annotations.Add(text);
+        }
+
+        private void chkDarkMode_CheckedChanged(object sender, EventArgs e)
+        {
+            ApplyPlotTheme(plotView.Model, chkDarkMode.Checked);
+            plotView.InvalidatePlot(false);
+        }
+
+        private void ApplyPlotTheme(PlotModel model, bool dark)
+        {
+            if (model == null)
+                return;
+
+            OxyColor background = dark ? OxyColor.FromRgb(24, 24, 24) : OxyColors.White;
+            OxyColor foreground = dark ? OxyColors.White : OxyColors.Black;
+            OxyColor majorGrid = dark ? OxyColor.FromRgb(75, 75, 75) : OxyColor.FromRgb(215, 215, 215);
+            OxyColor minorGrid = dark ? OxyColor.FromRgb(45, 45, 45) : OxyColor.FromRgb(235, 235, 235);
+            
+            model.Background = background;
+            model.PlotAreaBackground = background;
+            model.TextColor = foreground;
+            model.PlotAreaBorderColor = foreground;
+
+            foreach (Axis axis in model.Axes)
+            {
+                axis.TextColor = foreground;
+                axis.TicklineColor = foreground;
+                axis.AxislineColor = foreground;
+                axis.MajorGridlineColor = majorGrid;
+                axis.MinorGridlineColor = minorGrid;
+            }
         }
         #endregion
 

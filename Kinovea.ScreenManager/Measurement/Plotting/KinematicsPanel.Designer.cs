@@ -38,6 +38,7 @@ namespace Kinovea.ScreenManager
       this.components = new System.ComponentModel.Container();
       this.cmbTrack = new System.Windows.Forms.ComboBox();
       this.pnlHeader = new System.Windows.Forms.Panel();
+      this.chkDarkMode = new System.Windows.Forms.CheckBox();
       this.cmbPlotSpec = new System.Windows.Forms.ComboBox();
       this.chkStats = new System.Windows.Forms.CheckBox();
       this.btnRefit = new System.Windows.Forms.Button();
@@ -61,6 +62,7 @@ namespace Kinovea.ScreenManager
       // pnlHeader
       // 
       this.pnlHeader.BackColor = System.Drawing.Color.White;
+      this.pnlHeader.Controls.Add(this.chkDarkMode);
       this.pnlHeader.Controls.Add(this.cmbPlotSpec);
       this.pnlHeader.Controls.Add(this.chkStats);
       this.pnlHeader.Controls.Add(this.btnRefit);
@@ -74,6 +76,20 @@ namespace Kinovea.ScreenManager
       this.pnlHeader.Padding = new System.Windows.Forms.Padding(4, 3, 4, 3);
       this.pnlHeader.Size = new System.Drawing.Size(783, 28);
       this.pnlHeader.TabIndex = 1;
+      // 
+      // chkDarkMode
+      // 
+      this.chkDarkMode.Appearance = System.Windows.Forms.Appearance.Button;
+      this.chkDarkMode.FlatAppearance.BorderSize = 0;
+      this.chkDarkMode.FlatAppearance.CheckedBackColor = System.Drawing.Color.LightSteelBlue;
+      this.chkDarkMode.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+      this.chkDarkMode.Image = global::Kinovea.ScreenManager.Properties.Resources.invert_selection_16;
+      this.chkDarkMode.Location = new System.Drawing.Point(446, 1);
+      this.chkDarkMode.Name = "chkDarkMode";
+      this.chkDarkMode.Size = new System.Drawing.Size(25, 25);
+      this.chkDarkMode.TabIndex = 23;
+      this.chkDarkMode.UseVisualStyleBackColor = true;
+      this.chkDarkMode.CheckedChanged += new System.EventHandler(this.chkDarkMode_CheckedChanged);
       // 
       // cmbPlotSpec
       // 
@@ -107,7 +123,7 @@ namespace Kinovea.ScreenManager
       this.btnRefit.FlatAppearance.MouseDownBackColor = System.Drawing.Color.Transparent;
       this.btnRefit.FlatAppearance.MouseOverBackColor = System.Drawing.Color.Transparent;
       this.btnRefit.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-      this.btnRefit.Location = new System.Drawing.Point(443, 3);
+      this.btnRefit.Location = new System.Drawing.Point(475, 3);
       this.btnRefit.Name = "btnRefit";
       this.btnRefit.Size = new System.Drawing.Size(25, 25);
       this.btnRefit.TabIndex = 19;
@@ -123,7 +139,7 @@ namespace Kinovea.ScreenManager
       this.btnRefresh.FlatAppearance.MouseDownBackColor = System.Drawing.Color.Transparent;
       this.btnRefresh.FlatAppearance.MouseOverBackColor = System.Drawing.Color.Transparent;
       this.btnRefresh.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-      this.btnRefresh.Location = new System.Drawing.Point(468, 2);
+      this.btnRefresh.Location = new System.Drawing.Point(500, 2);
       this.btnRefresh.Name = "btnRefresh";
       this.btnRefresh.Size = new System.Drawing.Size(25, 25);
       this.btnRefresh.TabIndex = 18;
@@ -148,7 +164,7 @@ namespace Kinovea.ScreenManager
       // 
       // btnExport
       // 
-      this.btnExport.Location = new System.Drawing.Point(503, 2);
+      this.btnExport.Location = new System.Drawing.Point(535, 2);
       this.btnExport.Name = "btnExport";
       this.btnExport.Size = new System.Drawing.Size(75, 23);
       this.btnExport.TabIndex = 3;
@@ -192,5 +208,6 @@ namespace Kinovea.ScreenManager
         private System.Windows.Forms.ToolTip toolTips;
         private System.Windows.Forms.CheckBox chkStats;
         private System.Windows.Forms.ComboBox cmbPlotSpec;
+        private System.Windows.Forms.CheckBox chkDarkMode;
     }
 }
