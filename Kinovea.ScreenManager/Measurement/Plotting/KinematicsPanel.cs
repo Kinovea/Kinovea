@@ -186,7 +186,7 @@ namespace Kinovea.ScreenManager
             List<KinematicsTimeline> timelines = listedTracks.Select(t => BuildTimeline(t, metadata)).ToList();
             List<Guid> ids = listedTracks.Select(t => t.Id).ToList();
             List<bool> hasData = timelines.Select(t => HasEnoughData(t)).ToList();
-            int index = KinematicsTrackSelector.Select(ids, hasData, preferred);
+            int index = GetBestTrackIndex(ids, hasData, preferred);
 
             cmbTrack.BeginUpdate();
             cmbTrack.Items.Clear();
@@ -216,6 +216,45 @@ namespace Kinovea.ScreenManager
                 return;
 
             UpdateTrackList(track.Id);
+        }
+
+        /// <summary>
+        /// Returns the index of the best track to show.
+        /// The current selection is kept if it is still in the list, even without data.
+        /// Otherwise the first trajectory with data is used, 
+        /// otherwise the first track, otherwise returns -1 if the list is empty.
+        /// Guid.Empty as current means nothing is selected.
+        /// </summary>
+        public static int GetBestTrackIndex(IList<Guid> trackIds, IList<bool> hasData, Guid current)
+        {
+            if (trackIds == null)
+                throw new ArgumentNullException("trackIds");
+
+            if (hasData == null)
+                throw new ArgumentNullException("hasData");
+
+            if (trackIds.Count != hasData.Count)
+                throw new ArgumentException("The lists must have the same length.");
+
+            if (trackIds.Count == 0)
+                return -1;
+
+            if (current != Guid.Empty)
+            {
+                for (int i = 0; i < trackIds.Count; i++)
+                {
+                    if (trackIds[i] == current)
+                        return i;
+                }
+            }
+
+            for (int i = 0; i < hasData.Count; i++)
+            {
+                if (hasData[i])
+                    return i;
+            }
+
+            return 0;
         }
 
         /// <summary>
