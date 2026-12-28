@@ -16,20 +16,17 @@ using Kinovea.Services;
 namespace Kinovea.ScreenManager
 {
     /// <summary>
-    /// Panel showing the speed of one trajectory over time, with a vertical cursor following the playhead.
+    /// Panel showing one kinematic time series for a track, with a vertical cursor following the playhead.
     /// 
-    /// The trajectory is chosen in a drop-down listing the trajectories of the video.
-    /// The data is taken from the kinematics already computed by the trajectory, 
-    /// and recomputed automatically when the trajectories change (the Refresh button remains as a manual fallback).
+    /// The data is taken from the kinematics already computed by the selected track, 
+    /// and recomputed automatically when the track change, with the Refresh button as a manual fallback.
     /// Only the cursor and the value marker on the curve are updated during playback.
     /// 
-    /// Optional statistics: mean line, peak and low markers, values in the legend.
+    /// Optional statistics: mean line, peak and low markers.
     /// The graph can be exported as an image and the data as CSV, with the helpers shared with the analysis dialogs.
     /// 
     /// Clicking or dragging with the left button in the plot area asks the player to seek to that time,
-    /// anywhere within the seek range (the working zone), even outside the trajectory.
-    /// 
-    /// The controls are created in code to avoid touching the designer file of the player screen.
+    /// anywhere within the working zone, even outside the time series range.
     /// </summary>
     public class KinematicsPanel : UserControl
     {
@@ -75,7 +72,7 @@ namespace Kinovea.ScreenManager
         private ToolStripMenuItem mnuExportDataSave = new ToolStripMenuItem();
         private LineAnnotation cursor;
         private PointAnnotation valueMarker;
-        private string speedAbbreviation = "";
+        private string kinematicsAbbreviation = "";
         private LinearAxis xAxis;
         private long lastSeekTimestamp = -1;
         private long cursorTimestamp = -1;
@@ -84,7 +81,7 @@ namespace Kinovea.ScreenManager
         private Metadata metadata;
         private List<DrawingTrack> listedTracks = new List<DrawingTrack>();
         private DrawingTrack selectedTrack;
-        private SpeedTimeline timeline;
+        private KinematicsTimeline timeline;
         private Color plottedColor = Color.Empty;
         private static readonly log4net.ILog log = log4net.LogManager.GetLogger(System.Reflection.MethodBase.GetCurrentMethod().DeclaringType);
         #endregion
@@ -140,7 +137,7 @@ namespace Kinovea.ScreenManager
             exportMenu.Items.AddRange(new ToolStripItem[] { mnuExportGraph, mnuExportData });
 
             ConfigureIconButton(btnRefresh, Properties.Resources.arrow_refresh);
-            btnRefresh.Click += (s, e) => { RefreshSelected(true); plotView.Focus(); };
+            btnRefresh.Click += (s, e) => { RefreshSelectedTrack(true); plotView.Focus(); };
 
             ConfigureIconButton(btnRefit, Properties.Resources.compress_16);
             btnRefit.Click += (s, e) => RefitView();
@@ -174,6 +171,7 @@ namespace Kinovea.ScreenManager
             ReloadCulture();
         }
 
+        #region Track selection and data update
         /// <summary>
         /// Set the metadata of the video whose trajectories are listed, and update the list.
         /// </summary>
@@ -195,7 +193,16 @@ namespace Kinovea.ScreenManager
         }
 
         /// <summary>
-        /// Rebuild the drop-down from the trajectories of the metadata and choose the one to show:
+        /// Set the range of video timestamps the user can seek to from the plot, typically the working zone.
+        /// </summary>
+        public void SetSeekRange(long start, long end)
+        {
+            seekStart = start;
+            seekEnd = end;
+        }
+
+        /// <summary>
+        /// Rebuild the drop-down from the trajectories and choose the one to show:
         /// the current one if it still exists, otherwise the first one with data, otherwise the first one.
         /// The plot is rebuilt only if the selection or its data changed.
         /// </summary>
@@ -205,18 +212,22 @@ namespace Kinovea.ScreenManager
         }
 
         /// <summary>
-        /// Rebuild the drop-down and select the trajectory with the passed id if it exists.
-        /// The selected trajectory is only replaced after the comparison with the one currently plotted,
-        /// so a change of trajectory always gets the default view.
+        /// Rebuild the drop-down and select the track with the passed id if it exists.
+        /// The selected track is only replaced after the comparison with the one currently plotted,
+        /// so a change of track always gets the default view.
         /// </summary>
         private void UpdateTrackList(Guid preferred)
         {
             listedTracks = metadata != null ? metadata.Tracks() : new List<DrawingTrack>();
 
-            List<SpeedTimeline> timelines = listedTracks.Select(t => BuildTimeline(t, metadata)).ToList();
+            // At this point the kinematics calculation has already happened.
+            // LinearKinematics.BuildKinematics() computes the velocities, accelerations and distances,
+            // then stores everything in a TimeSeriesCollection.
+            // Build a plot-friendly version of the selected kinematics, for all the tracks.
+            List<KinematicsTimeline> timelines = listedTracks.Select(t => BuildTimeline(t, metadata)).ToList();
             List<Guid> ids = listedTracks.Select(t => t.Id).ToList();
             List<bool> hasData = timelines.Select(t => HasEnoughData(t)).ToList();
-            int index = KinematicsTrackSelection.Pick(ids, hasData, preferred);
+            int index = KinematicsTrackSelector.Select(ids, hasData, preferred);
 
             cmbTrack.BeginUpdate();
             cmbTrack.Items.Clear();
@@ -227,7 +238,7 @@ namespace Kinovea.ScreenManager
             cmbTrack.EndUpdate();
 
             DrawingTrack newTrack = index >= 0 ? listedTracks[index] : null;
-            SpeedTimeline newTimeline = index >= 0 ? timelines[index] : null;
+            KinematicsTimeline newTimeline = index >= 0 ? timelines[index] : null;
             bool selectionChanged = newTrack != selectedTrack;
             bool dataChanged = !SameData(timeline, newTimeline);
 
@@ -238,8 +249,7 @@ namespace Kinovea.ScreenManager
         }
 
         /// <summary>
-        /// Select the passed trajectory in the drop-down and show it.
-        /// Does nothing if the trajectory is not part of the metadata passed to SetMetadata.
+        /// Select the passed track in the drop-down and show it.
         /// </summary>
         public void SelectTrack(DrawingTrack track)
         {
@@ -250,10 +260,10 @@ namespace Kinovea.ScreenManager
         }
 
         /// <summary>
-        /// A trajectory was changed outside the panel (name, color, data or tracking status).
+        /// A track was changed outside the panel (name, color, data or tracking status).
         /// Update its name in the drop-down and, if it is the one shown, rebuild the plot only when
         /// its color or data changed, keeping the visible time range.
-        /// The kinematics are not recomputed, the trajectory keeps them up to date.
+        /// The kinematics are not recomputed, the track already keeps them up to date.
         /// </summary>
         public void RefreshTrack(DrawingTrack track)
         {
@@ -275,7 +285,7 @@ namespace Kinovea.ScreenManager
             if (track != selectedTrack)
                 return;
 
-            SpeedTimeline newTimeline = BuildTimeline(track, metadata);
+            KinematicsTimeline newTimeline = BuildTimeline(track, metadata);
             bool dataChanged = !SameData(timeline, newTimeline);
             bool colorChanged = track.MainColor.ToArgb() != plottedColor.ToArgb();
             timeline = newTimeline;
@@ -284,16 +294,7 @@ namespace Kinovea.ScreenManager
         }
 
         /// <summary>
-        /// Set the range of video timestamps the user can seek to from the plot, typically the working zone.
-        /// </summary>
-        public void SetSeekRange(long start, long end)
-        {
-            seekStart = start;
-            seekEnd = end;
-        }
-
-        /// <summary>
-        /// Forget the trajectories and clear the plot. The seek range is kept.
+        /// Forget the tracks and clear the plot. The seek range is kept.
         /// </summary>
         public void Clear()
         {
@@ -311,6 +312,108 @@ namespace Kinovea.ScreenManager
         }
 
         /// <summary>
+        /// The user selected a different track in the drop-down.
+        /// </summary>
+        private void cmbTrack_SelectionChangeCommitted(object sender, EventArgs e)
+        {
+            int index = cmbTrack.SelectedIndex;
+            if (index < 0 || index >= listedTracks.Count || listedTracks[index] == selectedTrack)
+                return;
+
+            selectedTrack = listedTracks[index];
+            timeline = BuildTimeline(selectedTrack, metadata);
+            RebuildPlot(false);
+
+            // Give the focus back to the plot so the arrow keys step the video instead of changing the track.
+            plotView.Focus();
+        }
+
+        /// <summary>
+        /// Recompute the kinematics of the selected track and rebuild the plot.
+        /// When keepZoom is true the time range currently visible is kept, otherwise the plot shows the range of the track.
+        /// </summary>
+        private void RefreshSelectedTrack(bool keepZoom)
+        {
+            if (selectedTrack == null || metadata == null)
+                return;
+
+            selectedTrack.UpdateKinematics();
+            timeline = BuildTimeline(selectedTrack, metadata);
+            RebuildPlot(keepZoom);
+        }
+
+        /// <summary>
+        /// True if the selected track has enough samples to draw a curve.
+        /// </summary>
+        private bool HasData()
+        {
+            return HasEnoughData(timeline);
+        }
+
+        private static bool HasEnoughData(KinematicsTimeline timeline)
+        {
+            return timeline != null && timeline.Count >= 2;
+        }
+
+        /// <summary>
+        /// True if the two timelines have the same samples, false if one is null or they differ.
+        /// </summary>
+        private static bool SameData(KinematicsTimeline a, KinematicsTimeline b)
+        {
+            if (a == null || b == null)
+                return a == b;
+
+            return a.Times.SequenceEqual(b.Times) && a.Values.SequenceEqual(b.Values);
+        }
+
+        /// <summary>
+        /// FIXME: this should be a combo box of the kinematics series.
+        /// See FormMultiTrajectoryAnalysis.PopulatePlotSpecifications()
+        /// </summary>
+        private void UpdateTitle()
+        {
+            if (metadata == null)
+            {
+                lblTitle.Text = "";
+                return;
+            }
+
+            kinematicsAbbreviation = metadata.CalibrationHelper.GetSpeedAbbreviation();
+            lblTitle.Text = string.Format("{0} ({1})", ScreenManagerLang.dlgConfigureTrajectory_ExtraData_Speed, kinematicsAbbreviation);
+        }
+
+        /// <summary>
+        /// Build a time series ready to be plotted.
+        /// </summary>
+        private static KinematicsTimeline BuildTimeline(DrawingTrack track, Metadata metadata)
+        {
+            TimeSeriesCollection tsc = track.TimeSeriesCollection;
+            if (metadata == null || tsc == null || tsc.Length == 0)
+                return KinematicsTimeline.Empty();
+
+            try
+            {
+                // The TimeSeriesCollection already has all the kinematics series pre-computed, 
+                // but using absolute timestamps and possibly with non-finite values.
+                // Build a plotting-friendly version of the selected kinematics.
+                return KinematicsTimeline.Build(
+                    tsc.Times,
+                    tsc[Kinematics.LinearSpeed],
+                    metadata.TimeOrigin,
+                    metadata.AverageTimeStampsPerSecond,
+                    metadata.HighSpeedFactor);
+            }
+            catch (Exception e)
+            {
+                log.ErrorFormat("Could not build kinematics timeline for {0}: {1}", track.Name, e.Message);
+                return KinematicsTimeline.Empty();
+            }
+        }
+
+        #endregion
+
+        #region UI helpers
+        /// <summary>
         /// Flat, borderless 20x16 button showing only an icon.
         /// </summary>
         private void ConfigureIconButton(Button button, Image icon)
@@ -326,7 +429,8 @@ namespace Kinovea.ScreenManager
         }
 
         /// <summary>
-        /// Show the whole time range of the trajectory again. This is the default view, obtained by the auto-range of the time axis.
+        /// Show the whole time range of the time series. 
+        /// This is the default view, obtained by the auto-range of the time axis.
         /// </summary>
         private void RefitView()
         {
@@ -339,67 +443,6 @@ namespace Kinovea.ScreenManager
             plotView.Focus();
         }
 
-        /// <summary>
-        /// Recompute the kinematics of the selected trajectory and rebuild the plot.
-        /// When keepZoom is true the time range currently visible is kept, otherwise the plot shows the whole trajectory.
-        /// </summary>
-        private void RefreshSelected(bool keepZoom)
-        {
-            if (selectedTrack == null || metadata == null)
-                return;
-
-            selectedTrack.UpdateKinematics();
-            timeline = BuildTimeline(selectedTrack, metadata);
-            RebuildPlot(keepZoom);
-        }
-
-        private void cmbTrack_SelectionChangeCommitted(object sender, EventArgs e)
-        {
-            int index = cmbTrack.SelectedIndex;
-            if (index < 0 || index >= listedTracks.Count || listedTracks[index] == selectedTrack)
-                return;
-
-            selectedTrack = listedTracks[index];
-            timeline = BuildTimeline(selectedTrack, metadata);
-            RebuildPlot(false);
-
-            // Give the focus back to the plot so the arrow keys step the video instead of changing the trajectory.
-            plotView.Focus();
-        }
-
-        /// <summary>
-        /// Rebuild the plot from the current data, without recomputing the kinematics.
-        /// Without usable data the plot only shows a hint and seeking is disabled.
-        /// </summary>
-        private void RebuildPlot(bool keepZoom)
-        {
-            double visibleMinimum = double.NaN;
-            double visibleMaximum = double.NaN;
-            if (keepZoom && xAxis != null)
-            {
-                visibleMinimum = xAxis.ActualMinimum;
-                visibleMaximum = xAxis.ActualMaximum;
-            }
-
-            UpdateTitle();
-            plottedColor = selectedTrack != null ? selectedTrack.MainColor : Color.Empty;
-
-            if (!HasData())
-            {
-                xAxis = null;
-                cursor = null;
-                valueMarker = null;
-                string hint = selectedTrack == null ? ScreenManagerLang.KinematicsPanel_NoTrajectory : ScreenManagerLang.KinematicsPanel_NoData;
-                plotView.Model = CreateHintPlot(hint);
-                return;
-            }
-
-            PlotModel model = CreatePlot(speedAbbreviation);
-            if (!double.IsNaN(visibleMinimum) && !double.IsNaN(visibleMaximum) && visibleMinimum < visibleMaximum)
-                xAxis.Zoom(visibleMinimum, visibleMaximum);
-
-            plotView.Model = model;
-        }
 
         /// <summary>
         /// Update the texts after the user changed the interface language.
@@ -434,22 +477,15 @@ namespace Kinovea.ScreenManager
             plotView.InvalidatePlot(false);
         }
 
-        private void UpdateTitle()
-        {
-            if (metadata == null)
-            {
-                lblTitle.Text = "";
-                return;
-            }
+        #endregion
 
-            speedAbbreviation = metadata.CalibrationHelper.GetSpeedAbbreviation();
-            lblTitle.Text = string.Format("{0} ({1})", ScreenManagerLang.dlgConfigureTrajectory_ExtraData_Speed, speedAbbreviation);
-        }
+
+        #region Update from the player
 
         /// <summary>
         /// Move the cursor to the passed video timestamp.
         /// Called on the UI thread every time the current frame changes.
-        /// The cursor is drawn even outside the range of the trajectory.
+        /// The cursor is drawn even outside the range of the time series.
         /// </summary>
         public void UpdateCursor(long timestamp)
         {
@@ -468,7 +504,7 @@ namespace Kinovea.ScreenManager
 
         /// <summary>
         /// Move the marker on the curve to the passed time and show the value there.
-        /// The marker is removed from the plot while the time is outside the range of the trajectory.
+        /// The marker is removed from the plot while the time is outside the range of the time series.
         /// </summary>
         private void UpdateValueMarker(PlotModel model, double x)
         {
@@ -494,9 +530,45 @@ namespace Kinovea.ScreenManager
 
             valueMarker.X = x;
             valueMarker.Y = value;
-            valueMarker.Text = string.Format("{0} {1}", FormatValue(value), speedAbbreviation);
+            valueMarker.Text = string.Format("{0} {1}", FormatValue(value), kinematicsAbbreviation);
             if (!shown)
                 model.Annotations.Add(valueMarker);
+        }
+        #endregion
+
+
+        /// <summary>
+        /// Rebuild the plot from the current data, without recomputing the kinematics.
+        /// In case of no usable data the plot only shows a hint and seeking is disabled.
+        /// </summary>
+        private void RebuildPlot(bool keepZoom)
+        {
+            double visibleMinimum = double.NaN;
+            double visibleMaximum = double.NaN;
+            if (keepZoom && xAxis != null)
+            {
+                visibleMinimum = xAxis.ActualMinimum;
+                visibleMaximum = xAxis.ActualMaximum;
+            }
+
+            UpdateTitle();
+            plottedColor = selectedTrack != null ? selectedTrack.MainColor : Color.Empty;
+
+            if (!HasData())
+            {
+                xAxis = null;
+                cursor = null;
+                valueMarker = null;
+                string hint = selectedTrack == null ? ScreenManagerLang.KinematicsPanel_NoTrajectory : ScreenManagerLang.KinematicsPanel_NoData;
+                plotView.Model = CreateHintPlot(hint);
+                return;
+            }
+
+            PlotModel model = CreatePlot(kinematicsAbbreviation);
+            if (!double.IsNaN(visibleMinimum) && !double.IsNaN(visibleMaximum) && visibleMinimum < visibleMaximum)
+                xAxis.Zoom(visibleMinimum, visibleMaximum);
+
+            plotView.Model = model;
         }
 
         /// <summary>
@@ -547,9 +619,10 @@ namespace Kinovea.ScreenManager
             return p.X >= area.Left && p.X <= area.Right && p.Y >= area.Top && p.Y <= area.Bottom;
         }
 
+        #region Plot x -> main timeline navigation
         /// <summary>
         /// Convert a horizontal screen position in the plot to a video timestamp and ask the player to go there.
-        /// The time is only limited to the seek range, so the playhead can go before or after the trajectory.
+        /// The time is only limited to the seek range, so the playhead can go before or after the time series.
         /// </summary>
         private void SeekToScreenX(double x)
         {
@@ -596,49 +669,9 @@ namespace Kinovea.ScreenManager
             }
         }
 
-        /// <summary>
-        /// True if the selected trajectory has enough samples to draw a curve.
-        /// </summary>
-        private bool HasData()
-        {
-            return HasEnoughData(timeline);
-        }
+        #endregion
 
-        private static bool HasEnoughData(SpeedTimeline timeline)
-        {
-            return timeline != null && timeline.Count >= 2;
-        }
-
-        private static bool SameData(SpeedTimeline a, SpeedTimeline b)
-        {
-            if (a == null || b == null)
-                return a == b;
-
-            return a.Times.SequenceEqual(b.Times) && a.Values.SequenceEqual(b.Values);
-        }
-
-        private static SpeedTimeline BuildTimeline(DrawingTrack track, Metadata metadata)
-        {
-            TimeSeriesCollection tsc = track.TimeSeriesCollection;
-            if (metadata == null || tsc == null || tsc.Length == 0)
-                return SpeedTimeline.Empty();
-
-            try
-            {
-                return SpeedTimeline.Build(
-                    tsc.Times,
-                    tsc[Kinematics.LinearSpeed],
-                    metadata.TimeOrigin,
-                    metadata.AverageTimeStampsPerSecond,
-                    metadata.HighSpeedFactor);
-            }
-            catch (Exception e)
-            {
-                log.ErrorFormat("Could not build speed timeline for {0}: {1}", track.Name, e.Message);
-                return SpeedTimeline.Empty();
-            }
-        }
-
+        #region Plot creation
         private PlotModel CreatePlot(string abbreviation)
         {
             PlotModel model = new PlotModel();
@@ -684,7 +717,7 @@ namespace Kinovea.ScreenManager
             cursor.X = cursorTimestamp >= 0 ? timeline.TimestampToSeconds(cursorTimestamp) : 0;
             model.Annotations.Add(cursor);
 
-            // The value marker is added to the model by UpdateValueMarker when the cursor is within the trajectory.
+            // The value marker is added to the model by UpdateValueMarker when the cursor is within the time series range.
             valueMarker = new PointAnnotation();
             valueMarker.Shape = MarkerType.Circle;
             valueMarker.Size = 4;
@@ -700,7 +733,7 @@ namespace Kinovea.ScreenManager
         }
 
         /// <summary>
-        /// Empty plot with a message in the middle, shown when there is no trajectory or no data to draw.
+        /// Empty plot with a message in the middle, shown when there is no track or no data to draw.
         /// The axes are hidden and fixed so the message stays centered and the plot cannot be panned or zoomed.
         /// </summary>
         private static PlotModel CreateHintPlot(string text)
@@ -722,6 +755,9 @@ namespace Kinovea.ScreenManager
             return model;
         }
 
+        /// <summary>
+        /// Create a hidden axis with a fixed range, used for the empty plot.
+        /// </summary>
         private static LinearAxis CreateHiddenAxis(AxisPosition position)
         {
             LinearAxis axis = new LinearAxis();
@@ -734,10 +770,31 @@ namespace Kinovea.ScreenManager
             return axis;
         }
 
+        private static LineSeries CreateSeries(DrawingTrack track, KinematicsTimeline timeline, string abbreviation, bool statistics)
+        {
+            LineSeries series = new LineSeries();
+            series.Title = track.Name;
+            if (statistics && !timeline.IsEmpty)
+            {
+                series.Title = string.Format("{0}   \u00D8 {1}   max {2}   min {3}",
+                    track.Name, FormatValue(timeline.Mean), FormatValue(timeline.Maximum), FormatValue(timeline.Minimum));
+            }
+
+            // The tracker shows the track name, not the title with the statistics.
+            series.TrackerFormatString = EscapeFormat(track.Name) + "\n{2:0.000} s\n{4:0.00} " + EscapeFormat(abbreviation);
+            series.Color = ToOxyColor(track.MainColor);
+            series.StrokeThickness = 1.5;
+            series.MarkerType = MarkerType.None;
+            for (int i = 0; i < timeline.Count; i++)
+                series.Points.Add(new DataPoint(timeline.Times[i], timeline.Values[i]));
+
+            return series;
+        }
+
         /// <summary>
-        /// Mean as a dashed horizontal line, peak and low as labelled markers, all in the color of the track.
+        /// Mean as a dashed horizontal line, max and min as labelled markers, all in the color of the track.
         /// </summary>
-        private void AddStatistics(PlotModel model, DrawingTrack track, SpeedTimeline timeline)
+        private void AddStatistics(PlotModel model, DrawingTrack track, KinematicsTimeline timeline)
         {
             if (timeline.IsEmpty)
                 return;
@@ -770,28 +827,9 @@ namespace Kinovea.ScreenManager
             marker.TextColor = color;
             return marker;
         }
+        #endregion
 
-        private static LineSeries CreateSeries(DrawingTrack track, SpeedTimeline timeline, string abbreviation, bool statistics)
-        {
-            LineSeries series = new LineSeries();
-            series.Title = track.Name;
-            if (statistics && !timeline.IsEmpty)
-            {
-                series.Title = string.Format("{0}   \u00D8 {1}   max {2}   min {3}",
-                    track.Name, FormatValue(timeline.Mean), FormatValue(timeline.Maximum), FormatValue(timeline.Minimum));
-            }
-
-            // The tracker shows the track name, not the title with the statistics.
-            series.TrackerFormatString = EscapeFormat(track.Name) + "\n{2:0.000} s\n{4:0.00} " + EscapeFormat(abbreviation);
-            series.Color = ToOxyColor(track.MainColor);
-            series.StrokeThickness = 1.5;
-            series.MarkerType = MarkerType.None;
-            for (int i = 0; i < timeline.Count; i++)
-                series.Points.Add(new DataPoint(timeline.Times[i], timeline.Values[i]));
-
-            return series;
-        }
-
+        #region Helpers
         private static OxyColor ToOxyColor(Color c)
         {
             return OxyColor.FromArgb(255, c.R, c.G, c.B);
@@ -806,6 +844,7 @@ namespace Kinovea.ScreenManager
         {
             return (text ?? "").Replace("{", "{{").Replace("}", "}}");
         }
+        #endregion
 
         #region Export
         private void CopyGraph()
@@ -871,7 +910,7 @@ namespace Kinovea.ScreenManager
         }
 
         /// <summary>
-        /// One row per sample: time and speed of the selected trajectory, using the decimal separator configured in the preferences.
+        /// One row per sample: time and value of the selected track, using the decimal separator configured in the preferences.
         /// </summary>
         private List<string> GetCSV()
         {
@@ -884,7 +923,7 @@ namespace Kinovea.ScreenManager
 
             List<string> headers = new List<string>();
             headers.Add(CSVHelper.WriteCell(ScreenManagerLang.DataAnalysis_TimeAxisSeconds));
-            headers.Add(CSVHelper.WriteCell(string.Format("{0} ({1})", selectedTrack.Name, speedAbbreviation)));
+            headers.Add(CSVHelper.WriteCell(string.Format("{0} ({1})", selectedTrack.Name, kinematicsAbbreviation)));
             csv.Add(CSVHelper.MakeRow(headers, listSeparator));
 
             for (int i = 0; i < timeline.Count; i++)

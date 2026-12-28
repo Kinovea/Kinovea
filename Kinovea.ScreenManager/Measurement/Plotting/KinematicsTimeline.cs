@@ -4,67 +4,85 @@ using System.Collections.Generic;
 namespace Kinovea.ScreenManager
 {
     /// <summary>
-    /// Speed over time for a single track, ready to be plotted.
-    /// Times are in seconds relative to the time origin captured at build time,
+    /// A plot-friendly version of one selected kinematics time series.
+    /// 
+    /// Times are stored seconds relative to the time origin captured at build time,
     /// so the curve and the playhead cursor always use the same reference,
     /// even if the user changes the time origin before the next refresh.
     ///
-    /// This class has no dependency on UI, calibration or preferences so it can be unit tested in isolation.
-    /// Smoothing is not done here: the input speeds come from the existing kinematics pipeline
+    /// Smoothing is not done here: the input values come from the existing kinematics pipeline
     /// (Butterworth filtering of coordinates when enabled in preferences).
     /// </summary>
-    public class SpeedTimeline
+    public class KinematicsTimeline
     {
+        #region Properties
         /// <summary>
         /// Time of each valid sample, in seconds relative to the time origin.
         /// </summary>
         public double[] Times { get; private set; }
 
         /// <summary>
-        /// Speed of each valid sample, in the calibrated speed unit.
+        /// Value of each valid sample, in the calibrated unit.
         /// </summary>
         public double[] Values { get; private set; }
 
+        /// <summary>
+        /// Number of samples.
+        /// </summary>
         public int Count
         {
             get { return Times.Length; }
         }
 
+        /// <summary>
+        /// Whether the timeline has no samples.
+        /// </summary>
         public bool IsEmpty
         {
             get { return Times.Length == 0; }
         }
 
         /// <summary>
-        /// Mean speed over the samples (each sample has the same weight). NaN if empty.
+        /// Mean value over the samples (each sample has the same weight). 
+        /// NaN if empty.
         /// </summary>
         public double Mean { get; private set; }
 
         /// <summary>
-        /// Highest speed. NaN if empty.
+        /// Maximum value. 
+        /// NaN if empty.
         /// </summary>
         public double Maximum { get; private set; }
 
         /// <summary>
-        /// Time of the highest speed, in seconds. The first occurrence wins on ties. NaN if empty.
+        /// Time of the maximum value, in seconds. 
+        /// The first occurrence wins. 
+        /// NaN if empty.
         /// </summary>
         public double MaximumTime { get; private set; }
 
         /// <summary>
-        /// Lowest speed. NaN if empty.
+        /// Minimum value. 
+        /// NaN if empty.
         /// </summary>
         public double Minimum { get; private set; }
 
         /// <summary>
-        /// Time of the lowest speed, in seconds. The first occurrence wins on ties. NaN if empty.
+        /// Time of the minimum value, in seconds. 
+        /// The first occurrence wins. 
+        /// NaN if empty.
         /// </summary>
         public double MinimumTime { get; private set; }
+        #endregion
 
+        #region Members
         private readonly long timeOrigin;
         private readonly double timestampsPerSecond;
         private readonly double highSpeedFactor;
+        #endregion
 
-        private SpeedTimeline(double[] times, double[] values, long timeOrigin, double timestampsPerSecond, double highSpeedFactor)
+        #region Construction
+        private KinematicsTimeline(double[] times, double[] values, long timeOrigin, double timestampsPerSecond, double highSpeedFactor)
         {
             this.Times = times;
             this.Values = values;
@@ -75,32 +93,30 @@ namespace Kinovea.ScreenManager
         }
 
         /// <summary>
-        /// Build the timeline from raw timestamps and speed values.
-        /// Samples with a non finite speed (NaN, infinity) are dropped.
+        /// Factory method to build a timeline from raw timestamps and values.
+        /// Drops samples with non finite values are dropped (NaN, infinity).
+        /// Converts timestamps to seconds relative to the time origin.
         /// </summary>
-        /// <param name="timestamps">Timestamps of the samples, in video timestamp units.</param>
-        /// <param name="speeds">Speed of each sample. Must have the same length as timestamps.</param>
-        /// <param name="timeOrigin">Timestamp of the user-defined time origin.</param>
-        /// <param name="timestampsPerSecond">Number of timestamps per second of video.</param>
-        /// <param name="highSpeedFactor">Ratio between capture framerate and video framerate (1 for real time videos).</param>
-        public static SpeedTimeline Build(long[] timestamps, double[] speeds, long timeOrigin, double timestampsPerSecond, double highSpeedFactor)
+        public static KinematicsTimeline Build(long[] timestamps, double[] inputValues, long timeOrigin, double timestampsPerSecond, double highSpeedFactor)
         {
-            if (timestamps == null)
-                throw new ArgumentNullException("timestamps");
-            if (speeds == null)
-                throw new ArgumentNullException("speeds");
-            if (timestamps.Length != speeds.Length)
-                throw new ArgumentException("timestamps and speeds must have the same length.");
+            if (timestamps == null || inputValues == null)
+                throw new ArgumentNullException();
+
+            if (timestamps.Length != inputValues.Length)
+                throw new ArgumentException("timestamps and values must have the same length.");
+
             if (!IsPositiveFinite(timestampsPerSecond))
                 throw new ArgumentOutOfRangeException("timestampsPerSecond");
+
             if (!IsPositiveFinite(highSpeedFactor))
                 throw new ArgumentOutOfRangeException("highSpeedFactor");
 
+            // Drop invalid samples and convert timestamps to seconds relative to the time origin.
             List<double> times = new List<double>(timestamps.Length);
             List<double> values = new List<double>(timestamps.Length);
             for (int i = 0; i < timestamps.Length; i++)
             {
-                double v = speeds[i];
+                double v = inputValues[i];
                 if (double.IsNaN(v) || double.IsInfinity(v))
                     continue;
 
@@ -108,13 +124,14 @@ namespace Kinovea.ScreenManager
                 values.Add(v);
             }
 
-            return new SpeedTimeline(times.ToArray(), values.ToArray(), timeOrigin, timestampsPerSecond, highSpeedFactor);
+            return new KinematicsTimeline(times.ToArray(), values.ToArray(), timeOrigin, timestampsPerSecond, highSpeedFactor);
         }
 
-        public static SpeedTimeline Empty()
+        public static KinematicsTimeline Empty()
         {
-            return new SpeedTimeline(new double[0], new double[0], 0, 1, 1);
+            return new KinematicsTimeline(new double[0], new double[0], 0, 1, 1);
         }
+        #endregion
 
         /// <summary>
         /// Convert a video timestamp to the time coordinate used by this timeline, in seconds.
@@ -151,7 +168,7 @@ namespace Kinovea.ScreenManager
         }
 
         /// <summary>
-        /// Speed at the passed time, in seconds, linearly interpolated between the two closest samples.
+        /// Value at the passed time in seconds, linearly interpolated between the two closest samples.
         /// Returns NaN outside the range covered by the samples.
         /// </summary>
         public double ValueAt(double seconds)
@@ -170,6 +187,10 @@ namespace Kinovea.ScreenManager
             return Values[before] + ratio * (Values[after] - Values[before]);
         }
 
+        #region Private helpers
+        /// <summary>
+        /// Compute mean, min and max values and their times.
+        /// </summary>
         private void ComputeStatistics()
         {
             if (IsEmpty)
@@ -197,14 +218,21 @@ namespace Kinovea.ScreenManager
             MinimumTime = Times[minIndex];
         }
 
+        /// <summary>
+        /// Convert a video timestamp to seconds relative to the time origin.
+        /// </summary>
         private static double ToSeconds(long timestamp, long timeOrigin, double timestampsPerSecond, double highSpeedFactor)
         {
             return (timestamp - timeOrigin) / timestampsPerSecond / highSpeedFactor;
         }
 
+        /// <summary>
+        /// Check if a double value is positive and finite (not NaN or infinity).
+        /// </summary>
         private static bool IsPositiveFinite(double value)
         {
             return value > 0 && !double.IsInfinity(value) && !double.IsNaN(value);
         }
+        #endregion
     }
 }

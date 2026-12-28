@@ -8,7 +8,7 @@ namespace Kinovea.ScreenManager
     ///
     /// This class has no dependency on UI so it can be unit tested in isolation.
     /// </summary>
-    public static class KinematicsTrackSelection
+    public static class KinematicsTrackSelector
     {
         /// <summary>
         /// Returns the index of the trajectory to show.
@@ -16,7 +16,7 @@ namespace Kinovea.ScreenManager
         /// Otherwise the first trajectory with data is used, then the first trajectory, then -1 if the list is empty.
         /// Guid.Empty as current means nothing is selected.
         /// </summary>
-        public static int Pick(IList<Guid> trackIds, IList<bool> hasData, Guid current)
+        public static int Select(IList<Guid> trackIds, IList<bool> hasData, Guid current)
         {
             if (trackIds == null)
                 throw new ArgumentNullException("trackIds");
