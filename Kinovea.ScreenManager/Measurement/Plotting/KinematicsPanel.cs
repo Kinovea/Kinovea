@@ -28,7 +28,7 @@ namespace Kinovea.ScreenManager
     /// Clicking or dragging with the left button in the plot area asks the player to seek to that time,
     /// anywhere within the working zone, even outside the time series range.
     /// </summary>
-    public class KinematicsPanel : UserControl
+    public partial class KinematicsPanel : UserControl
     {
         #region Events
         /// <summary>
@@ -54,121 +54,81 @@ namespace Kinovea.ScreenManager
         #endregion
 
         #region Members
-        private PlotView plotView = new PlotView();
-        private ComboBox cmbTrack = new ComboBox();
-        private Label lblTitle = new Label();
-        private CheckBox chkStatistics = new CheckBox();
-        private Button btnExport = new Button();
-        private Button btnRefresh = new Button();
-        private Button btnClose = new Button();
-        private Button btnRefit = new Button();
-        private ToolTip toolTips = new ToolTip();
-        private ContextMenuStrip exportMenu = new ContextMenuStrip();
+        private Metadata metadata;
+        private List<DrawingTrack> listedTracks = new List<DrawingTrack>();
+        private DrawingTrack selectedTrack;
+        private KinematicsTimeline timeline;
+
+        private long cursorTimestamp = -1;
+        private long seekStart = -1;
+        private long seekEnd = -1;
+        private long lastSeekTimestamp = -1;
+
+        private LineAnnotation cursor;
+        private PointAnnotation valueMarker;
+        private string kinematicsAbbreviation = "";
+        private LinearAxis xAxis;
+        private Color plottedColor = Color.Empty;
+
+        #region Export menu
+        private ContextMenuStrip mnuExport = new ContextMenuStrip();
         private ToolStripMenuItem mnuExportGraph = new ToolStripMenuItem();
         private ToolStripMenuItem mnuExportGraphCopy = new ToolStripMenuItem();
         private ToolStripMenuItem mnuExportGraphSave = new ToolStripMenuItem();
         private ToolStripMenuItem mnuExportData = new ToolStripMenuItem();
         private ToolStripMenuItem mnuExportDataCopy = new ToolStripMenuItem();
         private ToolStripMenuItem mnuExportDataSave = new ToolStripMenuItem();
-        private LineAnnotation cursor;
-        private PointAnnotation valueMarker;
-        private string kinematicsAbbreviation = "";
-        private LinearAxis xAxis;
-        private long lastSeekTimestamp = -1;
-        private long cursorTimestamp = -1;
-        private long seekStart = -1;
-        private long seekEnd = -1;
-        private Metadata metadata;
-        private List<DrawingTrack> listedTracks = new List<DrawingTrack>();
-        private DrawingTrack selectedTrack;
-        private KinematicsTimeline timeline;
-        private Color plottedColor = Color.Empty;
+        #endregion
+
         private static readonly log4net.ILog log = log4net.LogManager.GetLogger(System.Reflection.MethodBase.GetCurrentMethod().DeclaringType);
         #endregion
         
         public KinematicsPanel()
         {
-            this.BackColor = Color.White;
+            InitializeComponent();
 
-            // The padding centers the 22 px high controls vertically.
-            Panel header = new Panel();
-            header.Dock = DockStyle.Top;
-            header.Height = 28;
-            header.Padding = new Padding(4, 3, 4, 3);
+            BuildExportMenu();
 
-            cmbTrack.Dock = DockStyle.Left;
-            cmbTrack.Width = 180;
-            cmbTrack.DropDownStyle = ComboBoxStyle.DropDownList;
-            cmbTrack.SelectionChangeCommitted += cmbTrack_SelectionChangeCommitted;
-
-            lblTitle.Dock = DockStyle.Fill;
-            lblTitle.TextAlign = ContentAlignment.MiddleLeft;
-            lblTitle.AutoEllipsis = true;
-            lblTitle.Padding = new Padding(8, 0, 0, 0);
-
-            // Controls docked to the left take their width from their text, the padding spaces them evenly.
-            chkStatistics.Dock = DockStyle.Left;
-            chkStatistics.AutoSize = true;
-            chkStatistics.Checked = true;
-            chkStatistics.Padding = new Padding(8, 0, 8, 0);
-            chkStatistics.CheckedChanged += (s, e) => RebuildPlot(true);
-
-            btnExport.Dock = DockStyle.Left;
-            btnExport.AutoSize = true;
-            btnExport.AutoSizeMode = AutoSizeMode.GrowAndShrink;
-            btnExport.Padding = new Padding(4, 0, 4, 0);
-            btnExport.UseVisualStyleBackColor = true;
-            btnExport.Click += (s, e) => exportMenu.Show(btnExport, new Point(0, btnExport.Height));
-
-            // Same icons as the matching export and copy menus of the player and the main menu.
-            mnuExportGraph.Image = Properties.Resources.picture_save;
-            mnuExportGraphCopy.Image = Properties.Resources.clipboard_block;
-            mnuExportGraphSave.Image = Properties.Resources.disk;
-            mnuExportData.Image = Properties.Resources.export_spreadsheet;
-            mnuExportDataCopy.Image = Properties.Resources.clipboard_block;
-            mnuExportDataSave.Image = Properties.Resources.file_csv;
-
-            mnuExportGraphCopy.Click += (s, e) => CopyGraph();
-            mnuExportGraphSave.Click += (s, e) => SaveGraph();
-            mnuExportDataCopy.Click += (s, e) => CopyData();
-            mnuExportDataSave.Click += (s, e) => SaveData();
-            mnuExportGraph.DropDownItems.AddRange(new ToolStripItem[] { mnuExportGraphCopy, mnuExportGraphSave });
-            mnuExportData.DropDownItems.AddRange(new ToolStripItem[] { mnuExportDataCopy, mnuExportDataSave });
-            exportMenu.Items.AddRange(new ToolStripItem[] { mnuExportGraph, mnuExportData });
-
-            ConfigureIconButton(btnRefresh, Properties.Resources.arrow_refresh);
+            // Header controls
+            chkStats.CheckedChanged += (s, e) => RebuildPlot(true);
+            btnExport.Click += (s, e) => mnuExport.Show(btnExport, new Point(0, btnExport.Height));
             btnRefresh.Click += (s, e) => { RefreshSelectedTrack(true); plotView.Focus(); };
-
-            ConfigureIconButton(btnRefit, Properties.Resources.compress_16);
             btnRefit.Click += (s, e) => RefitView();
-
-            // Same look as the close button of the player screen.
-            ConfigureIconButton(btnClose, Properties.Resources.close2d_16);
-            btnClose.Size = new Size(20, 20);
-            btnClose.Cursor = Cursors.Hand;
-            btnClose.FlatAppearance.MouseDownBackColor = Color.Transparent;
-            btnClose.FlatAppearance.MouseOverBackColor = Color.Transparent;
             btnClose.Click += (s, e) => CloseAsked?.Invoke(this, EventArgs.Empty);
 
-            // Docking is resolved in reverse order of addition: the Fill control must be added first.
-            // Left docked controls end up left to right in reverse order of addition (drop-down, statistics, export),
-            // right docked controls end up right to left in reverse order of addition (close, refresh, refit).
-            header.Controls.Add(lblTitle);
-            header.Controls.Add(btnExport);
-            header.Controls.Add(chkStatistics);
-            header.Controls.Add(cmbTrack);
-            header.Controls.Add(btnRefit);
-            header.Controls.Add(btnRefresh);
-            header.Controls.Add(btnClose);
-
-            plotView.Dock = DockStyle.Fill;
-            plotView.BackColor = Color.White;
-            plotView.Controller = CreateController();
-
-            this.Controls.Add(plotView);
-            this.Controls.Add(header);
+            // Plot
+            plotView.Controller = CreatePlotController();
 
             ReloadCulture();
+        }
+
+        public void ReloadCulture()
+        {
+            toolTips.SetToolTip(btnRefresh, ScreenManagerLang.KinematicsPanel_Refresh);
+            toolTips.SetToolTip(btnRefit, ScreenManagerLang.KinematicsPanel_Refit);
+            toolTips.SetToolTip(btnClose, ScreenManagerLang.Generic_Close);
+
+            btnExport.Text = ScreenManagerLang.KinematicsPanel_Export;
+            mnuExportGraph.Text = ScreenManagerLang.DataAnalysis_ExportGraph;
+            mnuExportGraphCopy.Text = ScreenManagerLang.mnuCopyToClipboard;
+            mnuExportGraphSave.Text = ScreenManagerLang.DataAnalysis_SaveToFile;
+            mnuExportData.Text = ScreenManagerLang.DataAnalysis_ExportData;
+            mnuExportDataCopy.Text = ScreenManagerLang.mnuCopyToClipboard;
+            mnuExportDataSave.Text = ScreenManagerLang.DataAnalysis_SaveToFile;
+
+            if (metadata == null || plotView.Model == null)
+                return;
+
+            if (xAxis == null)
+            {
+                // The hint is the only text of the empty plot.
+                RebuildPlot(false);
+                return;
+            }
+
+            UpdateTitle();
+            xAxis.Title = ScreenManagerLang.DataAnalysis_TimeAxisSeconds;
+            plotView.InvalidatePlot(false);
         }
 
         #region Track selection and data update
@@ -314,7 +274,7 @@ namespace Kinovea.ScreenManager
         /// <summary>
         /// The user selected a different track in the drop-down.
         /// </summary>
-        private void cmbTrack_SelectionChangeCommitted(object sender, EventArgs e)
+        private void cmbTrack_SelectedIndexChanged(object sender, EventArgs e)
         {
             int index = cmbTrack.SelectedIndex;
             if (index < 0 || index >= listedTracks.Count || listedTracks[index] == selectedTrack)
@@ -412,75 +372,7 @@ namespace Kinovea.ScreenManager
 
         #endregion
 
-        #region UI helpers
-        /// <summary>
-        /// Flat, borderless 20x16 button showing only an icon.
-        /// </summary>
-        private void ConfigureIconButton(Button button, Image icon)
-        {
-            button.Dock = DockStyle.Right;
-            button.Size = new Size(20, 16);
-            button.FlatStyle = FlatStyle.Flat;
-            button.FlatAppearance.BorderSize = 0;
-            button.BackColor = Color.Transparent;
-            button.BackgroundImage = icon;
-            button.BackgroundImageLayout = ImageLayout.Center;
-            button.TabStop = false;
-        }
-
-        /// <summary>
-        /// Show the whole time range of the time series. 
-        /// This is the default view, obtained by the auto-range of the time axis.
-        /// </summary>
-        private void RefitView()
-        {
-            if (plotView.Model != null)
-            {
-                plotView.Model.ResetAllAxes();
-                plotView.InvalidatePlot(false);
-            }
-
-            plotView.Focus();
-        }
-
-
-        /// <summary>
-        /// Update the texts after the user changed the interface language.
-        /// The data is not recomputed.
-        /// </summary>
-        public void ReloadCulture()
-        {
-            toolTips.SetToolTip(btnRefresh, ScreenManagerLang.KinematicsPanel_Refresh);
-            toolTips.SetToolTip(btnRefit, ScreenManagerLang.KinematicsPanel_Refit);
-            toolTips.SetToolTip(btnClose, ScreenManagerLang.Generic_Close);
-            btnExport.Text = ScreenManagerLang.KinematicsPanel_Export;
-            chkStatistics.Text = ScreenManagerLang.KinematicsPanel_Statistics;
-            mnuExportGraph.Text = ScreenManagerLang.DataAnalysis_ExportGraph;
-            mnuExportGraphCopy.Text = ScreenManagerLang.mnuCopyToClipboard;
-            mnuExportGraphSave.Text = ScreenManagerLang.DataAnalysis_SaveToFile;
-            mnuExportData.Text = ScreenManagerLang.DataAnalysis_ExportData;
-            mnuExportDataCopy.Text = ScreenManagerLang.mnuCopyToClipboard;
-            mnuExportDataSave.Text = ScreenManagerLang.DataAnalysis_SaveToFile;
-
-            if (metadata == null || plotView.Model == null)
-                return;
-
-            if (xAxis == null)
-            {
-                // The hint is the only text of the empty plot.
-                RebuildPlot(false);
-                return;
-            }
-
-            UpdateTitle();
-            xAxis.Title = ScreenManagerLang.DataAnalysis_TimeAxisSeconds;
-            plotView.InvalidatePlot(false);
-        }
-
-        #endregion
-
-
-        #region Update from the player
+        #region Updates from the player
 
         /// <summary>
         /// Move the cursor to the passed video timestamp.
@@ -536,41 +428,7 @@ namespace Kinovea.ScreenManager
         }
         #endregion
 
-
-        /// <summary>
-        /// Rebuild the plot from the current data, without recomputing the kinematics.
-        /// In case of no usable data the plot only shows a hint and seeking is disabled.
-        /// </summary>
-        private void RebuildPlot(bool keepZoom)
-        {
-            double visibleMinimum = double.NaN;
-            double visibleMaximum = double.NaN;
-            if (keepZoom && xAxis != null)
-            {
-                visibleMinimum = xAxis.ActualMinimum;
-                visibleMaximum = xAxis.ActualMaximum;
-            }
-
-            UpdateTitle();
-            plottedColor = selectedTrack != null ? selectedTrack.MainColor : Color.Empty;
-
-            if (!HasData())
-            {
-                xAxis = null;
-                cursor = null;
-                valueMarker = null;
-                string hint = selectedTrack == null ? ScreenManagerLang.KinematicsPanel_NoTrajectory : ScreenManagerLang.KinematicsPanel_NoData;
-                plotView.Model = CreateHintPlot(hint);
-                return;
-            }
-
-            PlotModel model = CreatePlot(kinematicsAbbreviation);
-            if (!double.IsNaN(visibleMinimum) && !double.IsNaN(visibleMaximum) && visibleMinimum < visibleMaximum)
-                xAxis.Zoom(visibleMinimum, visibleMaximum);
-
-            plotView.Model = model;
-        }
-
+        #region Plot interaction
         /// <summary>
         /// Same mouse interactions as the default OxyPlot controller (pan, zoom, Ctrl/Shift tracker),
         /// except plain left click which seeks the video instead of showing the tracker.
@@ -578,7 +436,7 @@ namespace Kinovea.ScreenManager
         /// All keyboard bindings are removed: once the plot has focus, keys like the arrows must only
         /// drive the player (frame stepping) and not pan or zoom the plot at the same time.
         /// </summary>
-        private PlotController CreateController()
+        private PlotController CreatePlotController()
         {
             PlotController controller = new PlotController();
             UnbindKeyboard(controller);
@@ -619,7 +477,6 @@ namespace Kinovea.ScreenManager
             return p.X >= area.Left && p.X <= area.Right && p.Y >= area.Top && p.Y <= area.Bottom;
         }
 
-        #region Plot x -> main timeline navigation
         /// <summary>
         /// Convert a horizontal screen position in the plot to a video timestamp and ask the player to go there.
         /// The time is only limited to the seek range, so the playhead can go before or after the time series.
@@ -671,7 +528,7 @@ namespace Kinovea.ScreenManager
 
         #endregion
 
-        #region Plot creation
+        #region Plot creation and configuration
         private PlotModel CreatePlot(string abbreviation)
         {
             PlotModel model = new PlotModel();
@@ -693,9 +550,9 @@ namespace Kinovea.ScreenManager
             yAxis.MaximumPadding = 0.1;
             model.Axes.Add(yAxis);
 
-            bool statistics = chkStatistics.Checked;
-            model.Series.Add(CreateSeries(selectedTrack, timeline, abbreviation, statistics));
-            if (statistics)
+            bool showStats = chkStats.Checked;
+            model.Series.Add(CreateSeries(selectedTrack, timeline, abbreviation, showStats));
+            if (showStats)
             {
                 AddStatistics(model, selectedTrack, timeline);
                 model.IsLegendVisible = true;
@@ -792,6 +649,56 @@ namespace Kinovea.ScreenManager
         }
 
         /// <summary>
+        /// Show the whole time range of the time series. 
+        /// This is the default view, obtained by the auto-range of the time axis.
+        /// </summary>
+        private void RefitView()
+        {
+            if (plotView.Model != null)
+            {
+                plotView.Model.ResetAllAxes();
+                plotView.InvalidatePlot(false);
+            }
+
+            plotView.Focus();
+        }
+
+        /// <summary>
+        /// Rebuild the plot from the current data, without recomputing the kinematics.
+        /// In case of no usable data the plot only shows a hint and seeking is disabled.
+        /// </summary>
+        private void RebuildPlot(bool keepZoom)
+        {
+            double visibleMinimum = double.NaN;
+            double visibleMaximum = double.NaN;
+            if (keepZoom && xAxis != null)
+            {
+                visibleMinimum = xAxis.ActualMinimum;
+                visibleMaximum = xAxis.ActualMaximum;
+            }
+
+            UpdateTitle();
+            plottedColor = selectedTrack != null ? selectedTrack.MainColor : Color.Empty;
+
+            if (!HasData())
+            {
+                xAxis = null;
+                cursor = null;
+                valueMarker = null;
+                string hint = selectedTrack == null ? ScreenManagerLang.KinematicsPanel_NoTrajectory : ScreenManagerLang.KinematicsPanel_NoData;
+                plotView.Model = CreateHintPlot(hint);
+                return;
+            }
+
+            PlotModel model = CreatePlot(kinematicsAbbreviation);
+            if (!double.IsNaN(visibleMinimum) && !double.IsNaN(visibleMaximum) && visibleMinimum < visibleMaximum)
+                xAxis.Zoom(visibleMinimum, visibleMaximum);
+
+            plotView.Model = model;
+        }
+
+
+        /// <summary>
         /// Mean as a dashed horizontal line, max and min as labelled markers, all in the color of the track.
         /// </summary>
         private void AddStatistics(PlotModel model, DrawingTrack track, KinematicsTimeline timeline)
@@ -829,24 +736,39 @@ namespace Kinovea.ScreenManager
         }
         #endregion
 
-        #region Helpers
-        private static OxyColor ToOxyColor(Color c)
-        {
-            return OxyColor.FromArgb(255, c.R, c.G, c.B);
-        }
-
-        private static string FormatValue(double value)
-        {
-            return value.ToString("0.00", CultureInfo.CurrentCulture);
-        }
-
-        private static string EscapeFormat(string text)
-        {
-            return (text ?? "").Replace("{", "{{").Replace("}", "}}");
-        }
-        #endregion
-
         #region Export
+        private void BuildExportMenu()
+        {
+            // Same icons as the matching export and copy menus of the player and the main menu.
+            mnuExportGraph.Image = Properties.Resources.picture_save;
+            mnuExportGraphCopy.Image = Properties.Resources.clipboard_block;
+            mnuExportGraphCopy.Click += (s, e) => CopyGraph();
+            mnuExportGraphSave.Image = Properties.Resources.disk;
+            mnuExportGraphSave.Click += (s, e) => SaveGraph();
+            mnuExportGraph.DropDownItems.AddRange(new ToolStripItem[]
+            {
+                mnuExportGraphCopy,
+                mnuExportGraphSave
+            });
+
+            mnuExportData.Image = Properties.Resources.export_spreadsheet;
+            mnuExportDataCopy.Image = Properties.Resources.clipboard_block;
+            mnuExportDataCopy.Click += (s, e) => CopyData();
+            mnuExportDataSave.Image = Properties.Resources.file_csv;
+            mnuExportDataSave.Click += (s, e) => SaveData();
+            mnuExportData.DropDownItems.AddRange(new ToolStripItem[]
+            {
+                mnuExportDataCopy,
+                mnuExportDataSave
+            });
+
+            mnuExport.Items.AddRange(new ToolStripItem[]
+            {
+                mnuExportGraph,
+                mnuExportData
+            });
+        }
+
         private void CopyGraph()
         {
             if (plotView.Model == null)
@@ -937,5 +859,23 @@ namespace Kinovea.ScreenManager
             return csv;
         }
         #endregion
+
+        #region Helpers
+        private static OxyColor ToOxyColor(Color c)
+        {
+            return OxyColor.FromArgb(255, c.R, c.G, c.B);
+        }
+
+        private static string FormatValue(double value)
+        {
+            return value.ToString("0.00", CultureInfo.CurrentCulture);
+        }
+
+        private static string EscapeFormat(string text)
+        {
+            return (text ?? "").Replace("{", "{{").Replace("}", "}}");
+        }
+        #endregion
+
     }
 }

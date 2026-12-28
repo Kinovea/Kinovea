@@ -370,6 +370,9 @@
     <Compile Include="Exporters\Video\VideoExporter.cs" />
     <Compile Include="Exporters\Video\WriterFFMpegCLI.cs" />
     <Compile Include="Exporters\Video\VideoExportFormat.cs" />
+    <Compile Include="Measurement\Plotting\KinematicsPanel.Designer.cs">
+      <DependentUpon>KinematicsPanel.cs</DependentUpon>
+    </Compile>
     <Compile Include="Metadata\Interfaces\ICalibratable.cs" />
     <Compile Include="PlayerScreen\Forms\FormConfigureDrawingName.cs">
       <SubType>Form</SubType>
@@ -1147,6 +1150,9 @@
     </EmbeddedResource>
     <EmbeddedResource Include="Measurement\LensDistortion\FormCalibrateDistortion.resx">
       <DependentUpon>FormCalibrateDistortion.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Measurement\Plotting\KinematicsPanel.resx">
+      <DependentUpon>KinematicsPanel.cs</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="PlayerScreen\Controls\SidePanelControls\ControlDrawingName.resx">
       <DependentUpon>ControlDrawingName.cs</DependentUpon>
@@ -2619,6 +2625,15 @@
   </ItemGroup>
   <ItemGroup>
     <None Include="Resources\compress-16.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Resources\refresh-16.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Resources\bell-curve-16.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Resources\refresh2-16.png" />
   </ItemGroup>
   <Import Project="$(MSBuildBinPath)\Microsoft.CSharp.targets" />
   <Target Name="FixAL1703Warning" BeforeTargets="GenerateSatelliteAssemblies" Condition="'$(PlatformTarget)' == 'x64'">
