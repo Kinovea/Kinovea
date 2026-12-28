@@ -52,6 +52,7 @@ namespace Kinovea.ScreenManager
       // 
       // cmbTrack
       // 
+      this.cmbTrack.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
       this.cmbTrack.FormattingEnabled = true;
       this.cmbTrack.Location = new System.Drawing.Point(21, 2);
       this.cmbTrack.Name = "cmbTrack";
@@ -93,6 +94,7 @@ namespace Kinovea.ScreenManager
       // 
       // cmbPlotSpec
       // 
+      this.cmbPlotSpec.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
       this.cmbPlotSpec.FormattingEnabled = true;
       this.cmbPlotSpec.Location = new System.Drawing.Point(215, 2);
       this.cmbPlotSpec.Name = "cmbPlotSpec";

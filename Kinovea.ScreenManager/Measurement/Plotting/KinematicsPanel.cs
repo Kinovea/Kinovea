@@ -56,8 +56,8 @@ namespace Kinovea.ScreenManager
         private Metadata metadata;
         private List<DrawingTrack> listedTracks = new List<DrawingTrack>();
         private DrawingTrack selectedTrack;
-        private Kinematics selectedChannel;
         private KinematicsTimeline timeline;
+        private string unitAbbreviation = "";
 
         private long cursorTimestamp = -1;
         private long seekStart = -1;
@@ -66,7 +66,6 @@ namespace Kinovea.ScreenManager
 
         private LineAnnotation cursor;
         private PointAnnotation valueMarker;
-        private string kinematicsAbbreviation = "";
         private LinearAxis xAxis;
         private Color plottedColor = Color.Empty;
 
@@ -143,7 +142,6 @@ namespace Kinovea.ScreenManager
             {
                 // Another video: start over, the plot is rebuilt by UpdateTrackList.
                 selectedTrack = null;
-                selectedChannel = Kinematics.LinearSpeed;
                 timeline = null;
                 xAxis = null;
                 cursor = null;
@@ -262,7 +260,6 @@ namespace Kinovea.ScreenManager
             metadata = null;
             listedTracks.Clear();
             selectedTrack = null;
-            selectedChannel = Kinematics.LinearSpeed;
             timeline = null;
             cursor = null;
             cursorTimestamp = -1;
@@ -388,6 +385,8 @@ namespace Kinovea.ScreenManager
             {
 
                 TimeSeriesPlotSpecification spec = cmbPlotSpec.SelectedItem as TimeSeriesPlotSpecification;
+                unitAbbreviation = spec.Abbreviation;
+
                 if (spec == null)
                     return KinematicsTimeline.Empty();
 
@@ -456,11 +455,11 @@ namespace Kinovea.ScreenManager
             Axis yAxis = model.DefaultYAxis;
             double range = yAxis == null ? 0 : yAxis.ActualMaximum - yAxis.ActualMinimum;
             bool nearTop = range > 0 && value > yAxis.ActualMinimum + 0.85 * range;
-            valueMarker.TextVerticalAlignment = nearTop ? OxyPlot.VerticalAlignment.Top : OxyPlot.VerticalAlignment.Bottom;
+            valueMarker.TextVerticalAlignment = nearTop ? VerticalAlignment.Top : VerticalAlignment.Bottom;
 
             valueMarker.X = x;
             valueMarker.Y = value;
-            valueMarker.Text = string.Format("{0} {1}", FormatValue(value), kinematicsAbbreviation);
+            valueMarker.Text = string.Format("{0} {1}", FormatValue(value), unitAbbreviation);
             if (!shown)
                 model.Annotations.Add(valueMarker);
         }
@@ -726,7 +725,7 @@ namespace Kinovea.ScreenManager
                 return;
             }
 
-            PlotModel model = CreatePlot(kinematicsAbbreviation);
+            PlotModel model = CreatePlot(unitAbbreviation);
             if (!double.IsNaN(visibleMinimum) && !double.IsNaN(visibleMaximum) && visibleMinimum < visibleMaximum)
                 xAxis.Zoom(visibleMinimum, visibleMaximum);
 
@@ -923,7 +922,7 @@ namespace Kinovea.ScreenManager
 
             List<string> headers = new List<string>();
             headers.Add(CSVHelper.WriteCell(ScreenManagerLang.DataAnalysis_TimeAxisSeconds));
-            headers.Add(CSVHelper.WriteCell(string.Format("{0} ({1})", selectedTrack.Name, kinematicsAbbreviation)));
+            headers.Add(CSVHelper.WriteCell(string.Format("{0} ({1})", selectedTrack.Name, unitAbbreviation)));
             csv.Add(CSVHelper.MakeRow(headers, listSeparator));
 
             for (int i = 0; i < timeline.Count; i++)
