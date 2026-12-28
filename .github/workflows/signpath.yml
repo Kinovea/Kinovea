@@ -9,7 +9,7 @@ permissions:
   actions: read
 
 env:
-  VERSION: 2026.1.0
+  VERSION: 2027.1.0
 
 jobs:
   build-and-sign:
@@ -101,7 +101,7 @@ jobs:
         wait-for-completion: true
         output-artifact-directory: signing-output
 
-    # Move the signed binaries back to their original location so 
+    # Move the signed binaries back to their original location so
     # that the portable and installer builds will use the signed versions.
     - name: Restore signed binaries
       shell: pwsh

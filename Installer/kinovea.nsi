@@ -5,7 +5,7 @@
 !verbose 4
 !include "MUI2.nsh"
 
-!define VERSION "2026.1.0"
+!define VERSION "2027.1.0"
 !define EXTRADIR "OtherFiles"
 !define BUILDDIR "..\Kinovea\Bin\x64\Release"
 
@@ -14,20 +14,20 @@
 ;--------------------------------
     Name "Kinovea"
     OutFile "Kinovea-${VERSION}.exe"
-    
+
     ; Default installation folder.
     InstallDir "$PROGRAMFILES64\Kinovea"
-    
+
     ; Request privileges for Vista and higher.
     RequestExecutionLevel admin
-    
+
     SetCompressor /SOLID lzma
 
     ;Install dir stored in registry for previous install.
-    InstallDirRegKey HKCU "Software\Kinovea" "InstallDirectory" 
+    InstallDirRegKey HKCU "Software\Kinovea" "InstallDirectory"
     BrandingText " "
-    
-    
+
+
 
 ;--------------------------------
 ;Variables
@@ -76,7 +76,7 @@
 ;--------------------------------
 ; Uninstaller signing handling
 ;--------------------------------
-; We first do a build to export the uninstaller, then we makesign it, and then we do 
+; We first do a build to export the uninstaller, then we makesign it, and then we do
 ; a build to include the signed uninstaller in the final installer.
 ;
 ; Produce a normal installer and export the uninstaller.
@@ -92,7 +92,7 @@
 !ifdef EXPORT_UNINST
     !uninstfinalize 'cmd /C copy /Y "%1" "Uninstall-Kinovea.exe"'
 !endif
-    
+
 
 
 
@@ -179,7 +179,7 @@
 	VIAddVersionKey /LANG=${LANG_ENGLISH} "ProductName" "Kinovea"
 	VIAddVersionKey /LANG=${LANG_ENGLISH} "Comments" "Video Analysis"
 	VIAddVersionKey /LANG=${LANG_ENGLISH} "CompanyName" "Joan Charmant"
-	VIAddVersionKey /LANG=${LANG_ENGLISH} "LegalCopyright" "Copyright © 2006-2026 Joan Charmant"
+	VIAddVersionKey /LANG=${LANG_ENGLISH} "LegalCopyright" "Copyright © 2006-2027 Joan Charmant"
 	VIAddVersionKey /LANG=${LANG_ENGLISH} "FileDescription" "Kinovea Installer"
 	VIAddVersionKey /LANG=${LANG_ENGLISH} "FileVersion" "${VERSION}"
 	VIProductVersion "${VERSION}.0"
@@ -214,7 +214,7 @@ Section ""
     ; The build is setup to output the full set of files so we can copy everything.
     SetOutPath "$INSTDIR"
     File /nonfatal /a /r "${BUILDDIR}\"
-    
+
     ; Store installation folder
     WriteRegStr HKCU "Software\Kinovea" "InstallDirectory" $INSTDIR
 
@@ -261,14 +261,14 @@ FunctionEnd
 !macroend
 
 
-; Only include the uninstall section if we are not importing the signed uninstaller. 
+; Only include the uninstall section if we are not importing the signed uninstaller.
 ; The signed uninstaller will have its own uninstall section.
 !ifndef IMPORT_UNINST
 
 Section "Uninstall"
 
     ; Calling RMDir /r $INSTDIR or Delete "$INSTDIR\*.*" is unsafe.
-    ; Concrete example: the user installs to the desktop by mistake, then runs the uninstaller to "fix" the problem, 
+    ; Concrete example: the user installs to the desktop by mistake, then runs the uninstaller to "fix" the problem,
     ; and the uninstaller deletes all the files on the desktop.
     ; We have to delete the files and folders one by one, including those installed by previous versions.
 
@@ -276,7 +276,7 @@ Section "Uninstall"
     RMDir /r "$INSTDIR\DrawingTools"
     RMDir /r "$INSTDIR\Languages"
     RMDir /r "$INSTDIR\xslt"
-    
+
     ; Folders from old versions.
     RMDir /r "$INSTDIR\guides"
     RMDir /r "$INSTDIR\HelpVideos"
@@ -284,7 +284,7 @@ Section "Uninstall"
     RMDir /r "$INSTDIR\ColorProfiles"
     RMDir /r "$INSTDIR\x86"
     RMDir /r "$INSTDIR\x64"
-    
+
     ; Individual languages directories (prior to 2025.1).
     ; Languages added after 2025.1 do not need to be added here.
     RMDir /r "$INSTDIR\ar"
@@ -413,11 +413,11 @@ Section "Uninstall"
     Delete "$INSTDIR\turbojpeg.dll"
     Delete "$INSTDIR\vcomp90.dll"
     Delete "$INSTDIR\vcruntime140.dll"
-    
+
     ; Delete the uninstaller itself.
     Delete "$INSTDIR\Uninstall-Kinovea.exe"
-    
-    ; At this point the main directory should be empty. 
+
+    ; At this point the main directory should be empty.
     ; If it's not it won't be deleted, it means there are still user files in there.
     RMDir "$INSTDIR"
 
