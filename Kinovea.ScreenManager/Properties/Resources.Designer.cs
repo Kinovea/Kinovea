@@ -123,6 +123,16 @@ namespace Kinovea.ScreenManager.Properties {
         /// <summary>
         ///   Looks up a localized resource of type System.Drawing.Bitmap.
         /// </summary>
+        public static System.Drawing.Bitmap arrow_refresh {
+            get {
+                object obj = ResourceManager.GetObject("arrow_refresh", resourceCulture);
+                return ((System.Drawing.Bitmap)(obj));
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized resource of type System.Drawing.Bitmap.
+        /// </summary>
         public static System.Drawing.Bitmap arrow_up2_16 {
             get {
                 object obj = ResourceManager.GetObject("arrow_up2_16", resourceCulture);
@@ -403,16 +413,6 @@ namespace Kinovea.ScreenManager.Properties {
         /// <summary>
         ///   Looks up a localized resource of type System.Drawing.Bitmap.
         /// </summary>
-        public static System.Drawing.Bitmap arrow_refresh {
-            get {
-                object obj = ResourceManager.GetObject("arrow_refresh", resourceCulture);
-                return ((System.Drawing.Bitmap)(obj));
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized resource of type System.Drawing.Bitmap.
-        /// </summary>
         public static System.Drawing.Bitmap close_square {
             get {
                 object obj = ResourceManager.GetObject("close_square", resourceCulture);
@@ -466,6 +466,16 @@ namespace Kinovea.ScreenManager.Properties {
         public static System.Drawing.Bitmap common_controls {
             get {
                 object obj = ResourceManager.GetObject("common_controls", resourceCulture);
+                return ((System.Drawing.Bitmap)(obj));
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized resource of type System.Drawing.Bitmap.
+        /// </summary>
+        public static System.Drawing.Bitmap compress_16 {
+            get {
+                object obj = ResourceManager.GetObject("compress_16", resourceCulture);
                 return ((System.Drawing.Bitmap)(obj));
             }
         }

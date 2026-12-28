@@ -17,17 +17,23 @@ namespace Kinovea.ScreenManager
 {
     /// <summary>
     /// Panel showing the speed of one trajectory over time, with a vertical cursor following the playhead.
+    /// 
     /// The trajectory is chosen in a drop-down listing the trajectories of the video.
-    /// The data is taken from the kinematics already computed by the trajectory, and recomputed automatically when the trajectories change (the Refresh button remains as a manual fallback).
+    /// The data is taken from the kinematics already computed by the trajectory, 
+    /// and recomputed automatically when the trajectories change (the Refresh button remains as a manual fallback).
     /// Only the cursor and the value marker on the curve are updated during playback.
+    /// 
     /// Optional statistics: mean line, peak and low markers, values in the legend.
     /// The graph can be exported as an image and the data as CSV, with the helpers shared with the analysis dialogs.
+    /// 
     /// Clicking or dragging with the left button in the plot area asks the player to seek to that time,
     /// anywhere within the seek range (the working zone), even outside the trajectory.
+    /// 
     /// The controls are created in code to avoid touching the designer file of the player screen.
     /// </summary>
     public class KinematicsPanel : UserControl
     {
+        #region Events
         /// <summary>
         /// Raised when the user clicks the close button.
         /// </summary>
@@ -38,7 +44,9 @@ namespace Kinovea.ScreenManager
         /// The time is a video timestamp within the seek range.
         /// </summary>
         public event EventHandler<TimeEventArgs> SeekAsked;
+        #endregion
 
+        #region Properties
         /// <summary>
         /// The trajectory shown in the plot, null if there is none.
         /// </summary>
@@ -46,8 +54,9 @@ namespace Kinovea.ScreenManager
         {
             get { return selectedTrack; }
         }
+        #endregion
 
-        private static readonly log4net.ILog log = log4net.LogManager.GetLogger(System.Reflection.MethodBase.GetCurrentMethod().DeclaringType);
+        #region Members
         private PlotView plotView = new PlotView();
         private ComboBox cmbTrack = new ComboBox();
         private Label lblTitle = new Label();
@@ -77,7 +86,9 @@ namespace Kinovea.ScreenManager
         private DrawingTrack selectedTrack;
         private SpeedTimeline timeline;
         private Color plottedColor = Color.Empty;
-
+        private static readonly log4net.ILog log = log4net.LogManager.GetLogger(System.Reflection.MethodBase.GetCurrentMethod().DeclaringType);
+        #endregion
+        
         public KinematicsPanel()
         {
             this.BackColor = Color.White;
@@ -131,7 +142,7 @@ namespace Kinovea.ScreenManager
             ConfigureIconButton(btnRefresh, Properties.Resources.arrow_refresh);
             btnRefresh.Click += (s, e) => { RefreshSelected(true); plotView.Focus(); };
 
-            ConfigureIconButton(btnRefit, Properties.Resources.expand_16);
+            ConfigureIconButton(btnRefit, Properties.Resources.compress_16);
             btnRefit.Click += (s, e) => RefitView();
 
             // Same look as the close button of the player screen.

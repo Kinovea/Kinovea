@@ -635,7 +635,7 @@
     <Compile Include="Measurement\Kinematics\FilteringResult.cs" />
     <Compile Include="Measurement\Kinematics\LinearKinematics.cs" />
     <Compile Include="Measurement\Kinematics\SpeedTimeline.cs" />
-    <Compile Include="Measurement\Kinematics\KinematicsTrackSelection.cs" />
+    <Compile Include="Measurement\Plotting\KinematicsTrackSelection.cs" />
     <Compile Include="Measurement\Kinematics\StatsHelper.cs" />
     <Compile Include="Thumbnails\ThumbnailHelper.cs" />
     <Compile Include="Tracking\Tracking\Circle\TrackerCircle.cs" />
@@ -677,7 +677,7 @@
     <Compile Include="PlayerScreen\Controls\InfobarPlayer.Designer.cs">
       <DependentUpon>InfobarPlayer.cs</DependentUpon>
     </Compile>
-    <Compile Include="PlayerScreen\Controls\KinematicsPanel.cs">
+    <Compile Include="Measurement\Plotting\KinematicsPanel.cs">
       <SubType>UserControl</SubType>
     </Compile>
     <Compile Include="PlayerScreen\Controls\PanelDoubleBuffer.cs">
@@ -2616,6 +2616,9 @@
   </ItemGroup>
   <ItemGroup>
     <None Include="Resources\missed-call-16.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Resources\compress-16.png" />
   </ItemGroup>
   <Import Project="$(MSBuildBinPath)\Microsoft.CSharp.targets" />
   <Target Name="FixAL1703Warning" BeforeTargets="GenerateSatelliteAssemblies" Condition="'$(PlatformTarget)' == 'x64'">
