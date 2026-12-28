@@ -57,6 +57,7 @@ namespace Kinovea.ScreenManager
         private Metadata metadata;
         private List<DrawingTrack> listedTracks = new List<DrawingTrack>();
         private DrawingTrack selectedTrack;
+        private Kinematics selectedChannel;
         private KinematicsTimeline timeline;
 
         private long cursorTimestamp = -1;
@@ -126,12 +127,11 @@ namespace Kinovea.ScreenManager
                 return;
             }
 
-            UpdateTitle();
             xAxis.Title = ScreenManagerLang.DataAnalysis_TimeAxisSeconds;
             plotView.InvalidatePlot(false);
         }
 
-        #region Track selection and data update
+        #region Track and kinematics selection
         /// <summary>
         /// Set the metadata of the video whose trajectories are listed, and update the list.
         /// </summary>
@@ -141,6 +141,7 @@ namespace Kinovea.ScreenManager
             {
                 // Another video: start over, the plot is rebuilt by UpdateTrackList.
                 selectedTrack = null;
+                selectedChannel = Kinematics.LinearSpeed;
                 timeline = null;
                 xAxis = null;
                 cursor = null;
@@ -149,6 +150,7 @@ namespace Kinovea.ScreenManager
             }
 
             this.metadata = metadata;
+            PopulatePlotSpecifications();
             UpdateTrackList();
         }
 
@@ -180,10 +182,7 @@ namespace Kinovea.ScreenManager
         {
             listedTracks = metadata != null ? metadata.Tracks() : new List<DrawingTrack>();
 
-            // At this point the kinematics calculation has already happened.
-            // LinearKinematics.BuildKinematics() computes the velocities, accelerations and distances,
-            // then stores everything in a TimeSeriesCollection.
-            // Build a plot-friendly version of the selected kinematics, for all the tracks.
+            // Build a plot-friendly version of the selected kinematics channel, for all the tracks.
             List<KinematicsTimeline> timelines = listedTracks.Select(t => BuildTimeline(t, metadata)).ToList();
             List<Guid> ids = listedTracks.Select(t => t.Id).ToList();
             List<bool> hasData = timelines.Select(t => HasEnoughData(t)).ToList();
@@ -199,13 +198,13 @@ namespace Kinovea.ScreenManager
 
             DrawingTrack newTrack = index >= 0 ? listedTracks[index] : null;
             KinematicsTimeline newTimeline = index >= 0 ? timelines[index] : null;
-            bool selectionChanged = newTrack != selectedTrack;
+            bool selectedTrackChanged = newTrack != selectedTrack;
             bool dataChanged = !SameData(timeline, newTimeline);
 
             selectedTrack = newTrack;
             timeline = newTimeline;
-            if (selectionChanged || dataChanged || plotView.Model == null)
-                RebuildPlot(!selectionChanged);
+            if (selectedTrackChanged || dataChanged || plotView.Model == null)
+                RebuildPlot(!selectedTrackChanged);
         }
 
         /// <summary>
@@ -261,13 +260,13 @@ namespace Kinovea.ScreenManager
             metadata = null;
             listedTracks.Clear();
             selectedTrack = null;
+            selectedChannel = Kinematics.LinearSpeed;
             timeline = null;
             cursor = null;
             cursorTimestamp = -1;
             valueMarker = null;
             xAxis = null;
             cmbTrack.Items.Clear();
-            lblTitle.Text = "";
             plotView.Model = null;
         }
 
@@ -285,6 +284,16 @@ namespace Kinovea.ScreenManager
             RebuildPlot(false);
 
             // Give the focus back to the plot so the arrow keys step the video instead of changing the track.
+            plotView.Focus();
+        }
+
+        private void cmbPlotSpec_SelectedIndexChanged(object sender, EventArgs e)
+        {
+            if (selectedTrack == null || metadata == null)
+                return;
+
+            timeline = BuildTimeline(selectedTrack, metadata);
+            RebuildPlot(false);
             plotView.Focus();
         }
 
@@ -327,25 +336,47 @@ namespace Kinovea.ScreenManager
         }
 
         /// <summary>
-        /// FIXME: this should be a combo box of the kinematics series.
-        /// See FormMultiTrajectoryAnalysis.PopulatePlotSpecifications()
+        /// Setup the drop-down with the kinematics that can be plotted.
         /// </summary>
-        private void UpdateTitle()
+        private void PopulatePlotSpecifications()
         {
-            if (metadata == null)
-            {
-                lblTitle.Text = "";
-                return;
-            }
+            cmbPlotSpec.Items.Clear();
 
-            kinematicsAbbreviation = metadata.CalibrationHelper.GetSpeedAbbreviation();
-            lblTitle.Text = string.Format("{0} ({1})", ScreenManagerLang.dlgConfigureTrajectory_ExtraData_Speed, kinematicsAbbreviation);
+            if (metadata == null)
+                return;
+
+            string d = metadata.CalibrationHelper.GetLengthAbbreviation();
+            string v = metadata.CalibrationHelper.GetSpeedAbbreviation();
+            string a = metadata.CalibrationHelper.GetAccelerationAbbreviation();
+
+            AddPlotSpecification(Kinematics.X, d, ScreenManagerLang.dlgConfigureTrajectory_ExtraData_HorizontalPosition);
+            AddPlotSpecification(Kinematics.Y, d, ScreenManagerLang.dlgConfigureTrajectory_ExtraData_VerticalPosition);
+
+            AddPlotSpecification(Kinematics.LinearDistance, d, ScreenManagerLang.dlgConfigureTrajectory_ExtraData_TotalDistance);
+            AddPlotSpecification(Kinematics.LinearHorizontalDisplacement, d, ScreenManagerLang.dlgConfigureTrajectory_ExtraData_TotalHorizontalDisplacement);
+            AddPlotSpecification(Kinematics.LinearVerticalDisplacement, d, ScreenManagerLang.dlgConfigureTrajectory_ExtraData_TotalVerticalDisplacement);
+
+            AddPlotSpecification(Kinematics.LinearSpeed, v, ScreenManagerLang.dlgConfigureTrajectory_ExtraData_Speed);
+            AddPlotSpecification(Kinematics.LinearHorizontalVelocity, v, ScreenManagerLang.dlgConfigureTrajectory_ExtraData_HorizontalVelocity);
+            AddPlotSpecification(Kinematics.LinearVerticalVelocity, v, ScreenManagerLang.dlgConfigureTrajectory_ExtraData_VerticalVelocity);
+
+            AddPlotSpecification(Kinematics.LinearAcceleration, a, ScreenManagerLang.dlgConfigureTrajectory_ExtraData_Acceleration);
+            AddPlotSpecification(Kinematics.LinearHorizontalAcceleration, a, ScreenManagerLang.dlgConfigureTrajectory_ExtraData_HorizontalAcceleration);
+            AddPlotSpecification(Kinematics.LinearVerticalAcceleration, a, ScreenManagerLang.dlgConfigureTrajectory_ExtraData_VerticalAcceleration);
+
+            // Select speed by default.
+            cmbPlotSpec.SelectedIndex = 5;
+        }
+
+        private void AddPlotSpecification(Kinematics component, string abbreviation, string label)
+        {
+            cmbPlotSpec.Items.Add(new TimeSeriesPlotSpecification(label, component, abbreviation));
         }
 
         /// <summary>
         /// Build a time series ready to be plotted.
         /// </summary>
-        private static KinematicsTimeline BuildTimeline(DrawingTrack track, Metadata metadata)
+        private KinematicsTimeline BuildTimeline(DrawingTrack track, Metadata metadata)
         {
             TimeSeriesCollection tsc = track.TimeSeriesCollection;
             if (metadata == null || tsc == null || tsc.Length == 0)
@@ -353,12 +384,17 @@ namespace Kinovea.ScreenManager
 
             try
             {
+
+                TimeSeriesPlotSpecification spec = cmbPlotSpec.SelectedItem as TimeSeriesPlotSpecification;
+                if (spec == null)
+                    return KinematicsTimeline.Empty();
+
                 // The TimeSeriesCollection already has all the kinematics series pre-computed, 
                 // but using absolute timestamps and possibly with non-finite values.
                 // Build a plotting-friendly version of the selected kinematics.
                 return KinematicsTimeline.Build(
                     tsc.Times,
-                    tsc[Kinematics.LinearSpeed],
+                    tsc[spec.Channel],
                     metadata.TimeOrigin,
                     metadata.AverageTimeStampsPerSecond,
                     metadata.HighSpeedFactor);
@@ -677,7 +713,6 @@ namespace Kinovea.ScreenManager
                 visibleMaximum = xAxis.ActualMaximum;
             }
 
-            UpdateTitle();
             plottedColor = selectedTrack != null ? selectedTrack.MainColor : Color.Empty;
 
             if (!HasData())

@@ -289,7 +289,7 @@ namespace Kinovea.ScreenManager
                 return;
 
             TimeModel timeModel = (TimeModel)selectedTimeModel;
-            PlotModel model = CreatePlot(enabledTimeSeries, spec.Component, spec.Abbreviation, spec.Label, timeModel);
+            PlotModel model = CreatePlot(enabledTimeSeries, spec.Channel, spec.Abbreviation, spec.Label, timeModel);
 
             plotView.Model = model;
         }

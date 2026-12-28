@@ -12,12 +12,12 @@ namespace Kinovea.ScreenManager
     public class TimeSeriesPlotSpecification
     {
         public string Label { get; private set; }
-        public Kinematics Component { get; private set; }
+        public Kinematics Channel { get; private set; }
         public string Abbreviation { get; private set; }
-        public TimeSeriesPlotSpecification(string label, Kinematics component, string abbreviation)
+        public TimeSeriesPlotSpecification(string label, Kinematics channel, string abbreviation)
         {
             this.Label = label;
-            this.Component = component;
+            this.Channel = channel;
             this.Abbreviation = abbreviation;
         }
 

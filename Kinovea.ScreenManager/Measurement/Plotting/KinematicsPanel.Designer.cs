@@ -38,14 +38,14 @@ namespace Kinovea.ScreenManager
       this.components = new System.ComponentModel.Container();
       this.cmbTrack = new System.Windows.Forms.ComboBox();
       this.pnlHeader = new System.Windows.Forms.Panel();
-      this.btnExport = new System.Windows.Forms.Button();
-      this.lblTitle = new System.Windows.Forms.Label();
-      this.plotView = new OxyPlot.WindowsForms.PlotView();
-      this.toolTips = new System.Windows.Forms.ToolTip(this.components);
+      this.cmbPlotSpec = new System.Windows.Forms.ComboBox();
       this.chkStats = new System.Windows.Forms.CheckBox();
       this.btnRefit = new System.Windows.Forms.Button();
       this.btnRefresh = new System.Windows.Forms.Button();
       this.btnClose = new System.Windows.Forms.Button();
+      this.btnExport = new System.Windows.Forms.Button();
+      this.plotView = new OxyPlot.WindowsForms.PlotView();
+      this.toolTips = new System.Windows.Forms.ToolTip(this.components);
       this.pnlHeader.SuspendLayout();
       this.SuspendLayout();
       // 
@@ -61,12 +61,12 @@ namespace Kinovea.ScreenManager
       // pnlHeader
       // 
       this.pnlHeader.BackColor = System.Drawing.Color.White;
+      this.pnlHeader.Controls.Add(this.cmbPlotSpec);
       this.pnlHeader.Controls.Add(this.chkStats);
       this.pnlHeader.Controls.Add(this.btnRefit);
       this.pnlHeader.Controls.Add(this.btnRefresh);
       this.pnlHeader.Controls.Add(this.btnClose);
       this.pnlHeader.Controls.Add(this.btnExport);
-      this.pnlHeader.Controls.Add(this.lblTitle);
       this.pnlHeader.Controls.Add(this.cmbTrack);
       this.pnlHeader.Dock = System.Windows.Forms.DockStyle.Top;
       this.pnlHeader.Location = new System.Drawing.Point(0, 0);
@@ -75,37 +75,14 @@ namespace Kinovea.ScreenManager
       this.pnlHeader.Size = new System.Drawing.Size(783, 28);
       this.pnlHeader.TabIndex = 1;
       // 
-      // btnExport
+      // cmbPlotSpec
       // 
-      this.btnExport.Location = new System.Drawing.Point(468, 1);
-      this.btnExport.Name = "btnExport";
-      this.btnExport.Size = new System.Drawing.Size(75, 23);
-      this.btnExport.TabIndex = 3;
-      this.btnExport.Text = "Export";
-      this.btnExport.UseVisualStyleBackColor = true;
-      // 
-      // lblTitle
-      // 
-      this.lblTitle.AutoSize = true;
-      this.lblTitle.Location = new System.Drawing.Point(235, 3);
-      this.lblTitle.Name = "lblTitle";
-      this.lblTitle.Size = new System.Drawing.Size(44, 16);
-      this.lblTitle.TabIndex = 1;
-      this.lblTitle.Text = "label1";
-      // 
-      // plotView
-      // 
-      this.plotView.BackColor = System.Drawing.Color.White;
-      this.plotView.Dock = System.Windows.Forms.DockStyle.Fill;
-      this.plotView.Location = new System.Drawing.Point(0, 28);
-      this.plotView.Name = "plotView";
-      this.plotView.PanCursor = System.Windows.Forms.Cursors.Hand;
-      this.plotView.Size = new System.Drawing.Size(783, 170);
-      this.plotView.TabIndex = 2;
-      this.plotView.Text = "plotView1";
-      this.plotView.ZoomHorizontalCursor = System.Windows.Forms.Cursors.SizeWE;
-      this.plotView.ZoomRectangleCursor = System.Windows.Forms.Cursors.SizeNWSE;
-      this.plotView.ZoomVerticalCursor = System.Windows.Forms.Cursors.SizeNS;
+      this.cmbPlotSpec.FormattingEnabled = true;
+      this.cmbPlotSpec.Location = new System.Drawing.Point(215, 2);
+      this.cmbPlotSpec.Name = "cmbPlotSpec";
+      this.cmbPlotSpec.Size = new System.Drawing.Size(190, 24);
+      this.cmbPlotSpec.TabIndex = 22;
+      this.cmbPlotSpec.SelectedIndexChanged += new System.EventHandler(this.cmbPlotSpec_SelectedIndexChanged);
       // 
       // chkStats
       // 
@@ -114,7 +91,7 @@ namespace Kinovea.ScreenManager
       this.chkStats.FlatAppearance.CheckedBackColor = System.Drawing.Color.LightSteelBlue;
       this.chkStats.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
       this.chkStats.Image = global::Kinovea.ScreenManager.Properties.Resources.bell_curve_16;
-      this.chkStats.Location = new System.Drawing.Point(340, 1);
+      this.chkStats.Location = new System.Drawing.Point(418, 1);
       this.chkStats.Name = "chkStats";
       this.chkStats.Size = new System.Drawing.Size(25, 25);
       this.chkStats.TabIndex = 21;
@@ -130,7 +107,7 @@ namespace Kinovea.ScreenManager
       this.btnRefit.FlatAppearance.MouseDownBackColor = System.Drawing.Color.Transparent;
       this.btnRefit.FlatAppearance.MouseOverBackColor = System.Drawing.Color.Transparent;
       this.btnRefit.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-      this.btnRefit.Location = new System.Drawing.Point(365, 3);
+      this.btnRefit.Location = new System.Drawing.Point(443, 3);
       this.btnRefit.Name = "btnRefit";
       this.btnRefit.Size = new System.Drawing.Size(25, 25);
       this.btnRefit.TabIndex = 19;
@@ -146,7 +123,7 @@ namespace Kinovea.ScreenManager
       this.btnRefresh.FlatAppearance.MouseDownBackColor = System.Drawing.Color.Transparent;
       this.btnRefresh.FlatAppearance.MouseOverBackColor = System.Drawing.Color.Transparent;
       this.btnRefresh.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-      this.btnRefresh.Location = new System.Drawing.Point(390, 2);
+      this.btnRefresh.Location = new System.Drawing.Point(468, 2);
       this.btnRefresh.Name = "btnRefresh";
       this.btnRefresh.Size = new System.Drawing.Size(25, 25);
       this.btnRefresh.TabIndex = 18;
@@ -169,6 +146,29 @@ namespace Kinovea.ScreenManager
       this.btnClose.TabIndex = 17;
       this.btnClose.UseVisualStyleBackColor = false;
       // 
+      // btnExport
+      // 
+      this.btnExport.Location = new System.Drawing.Point(503, 2);
+      this.btnExport.Name = "btnExport";
+      this.btnExport.Size = new System.Drawing.Size(75, 23);
+      this.btnExport.TabIndex = 3;
+      this.btnExport.Text = "Export";
+      this.btnExport.UseVisualStyleBackColor = true;
+      // 
+      // plotView
+      // 
+      this.plotView.BackColor = System.Drawing.Color.White;
+      this.plotView.Dock = System.Windows.Forms.DockStyle.Fill;
+      this.plotView.Location = new System.Drawing.Point(0, 28);
+      this.plotView.Name = "plotView";
+      this.plotView.PanCursor = System.Windows.Forms.Cursors.Hand;
+      this.plotView.Size = new System.Drawing.Size(783, 170);
+      this.plotView.TabIndex = 2;
+      this.plotView.Text = "plotView1";
+      this.plotView.ZoomHorizontalCursor = System.Windows.Forms.Cursors.SizeWE;
+      this.plotView.ZoomRectangleCursor = System.Windows.Forms.Cursors.SizeNWSE;
+      this.plotView.ZoomVerticalCursor = System.Windows.Forms.Cursors.SizeNS;
+      // 
       // KinematicsPanel
       // 
       this.Controls.Add(this.plotView);
@@ -176,7 +176,6 @@ namespace Kinovea.ScreenManager
       this.Name = "KinematicsPanel";
       this.Size = new System.Drawing.Size(783, 198);
       this.pnlHeader.ResumeLayout(false);
-      this.pnlHeader.PerformLayout();
       this.ResumeLayout(false);
 
         }
@@ -185,7 +184,6 @@ namespace Kinovea.ScreenManager
 
         private System.Windows.Forms.ComboBox cmbTrack;
         private System.Windows.Forms.Panel pnlHeader;
-        private System.Windows.Forms.Label lblTitle;
         private OxyPlot.WindowsForms.PlotView plotView;
         private System.Windows.Forms.Button btnExport;
         private System.Windows.Forms.Button btnClose;
@@ -193,5 +191,6 @@ namespace Kinovea.ScreenManager
         private System.Windows.Forms.Button btnRefresh;
         private System.Windows.Forms.ToolTip toolTips;
         private System.Windows.Forms.CheckBox chkStats;
+        private System.Windows.Forms.ComboBox cmbPlotSpec;
     }
 }

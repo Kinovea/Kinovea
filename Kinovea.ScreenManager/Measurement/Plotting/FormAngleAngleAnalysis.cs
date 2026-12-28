@@ -123,7 +123,7 @@ namespace Kinovea.ScreenManager
             if (spec == null)
                 return;
 
-            PlotModel model = CreatePlot(xSeries, ySeries, spec.Component, spec.Abbreviation, spec.Label);
+            PlotModel model = CreatePlot(xSeries, ySeries, spec.Channel, spec.Abbreviation, spec.Label);
 
             plotView.Model = model;
             tbTitle.Text = model.Title;
