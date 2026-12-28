@@ -367,7 +367,6 @@ Installer/*.exe
 Installer/OtherFiles/Manuals/*.chm
 Installer/build.log
 Installer/Kinovea.Portable*/*
-Installer/Kinovea-*
 Installer/build-*.txt
 
 /Installer/OtherFiles/Changelog*
@@ -385,3 +384,6 @@ Installer/build-*.txt
 /Tools/explorer-harness/*.mp4
 /Refs/FFmpeg/ffmpeg-8.1.2-full_build-shared/*
 /Tools/explorer-harness/videos2/*
+/signing-input/
+/Kinovea-Signing.zip
+/signing-output/

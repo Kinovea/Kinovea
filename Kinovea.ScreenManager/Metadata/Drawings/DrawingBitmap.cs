@@ -110,7 +110,7 @@ namespace Kinovea.ScreenManager
         {
             if (bmp != null)
             {
-                bitmap = BitmapHelper.CopyBgr32Rows(bmp);
+                bitmap = BitmapHelper.CopyBasic(bmp);
             }
 
             valid = bitmap != null;
