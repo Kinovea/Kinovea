@@ -53,7 +53,7 @@
             this.lblSourceYAxis = new System.Windows.Forms.Label();
             this.cbSourceX = new System.Windows.Forms.ComboBox();
             this.lblSourceXAxis = new System.Windows.Forms.Label();
-            this.cmbDataSource = new System.Windows.Forms.ComboBox();
+            this.cmbChannels = new System.Windows.Forms.ComboBox();
             this.lblData = new System.Windows.Forms.Label();
             this.tabControl.SuspendLayout();
             this.pagePlot.SuspendLayout();
@@ -312,7 +312,7 @@
             this.gbSource.Controls.Add(this.lblSourceYAxis);
             this.gbSource.Controls.Add(this.cbSourceX);
             this.gbSource.Controls.Add(this.lblSourceXAxis);
-            this.gbSource.Controls.Add(this.cmbDataSource);
+            this.gbSource.Controls.Add(this.cmbChannels);
             this.gbSource.Controls.Add(this.lblData);
             this.gbSource.Location = new System.Drawing.Point(760, 34);
             this.gbSource.Name = "gbSource";
@@ -367,14 +367,14 @@
             // 
             // cmbDataSource
             // 
-            this.cmbDataSource.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left) 
+            this.cmbChannels.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left) 
             | System.Windows.Forms.AnchorStyles.Right)));
-            this.cmbDataSource.FormattingEnabled = true;
-            this.cmbDataSource.Location = new System.Drawing.Point(63, 104);
-            this.cmbDataSource.Name = "cmbDataSource";
-            this.cmbDataSource.Size = new System.Drawing.Size(154, 21);
-            this.cmbDataSource.TabIndex = 6;
-            this.cmbDataSource.SelectedIndexChanged += new System.EventHandler(this.PlotOption_Changed);
+            this.cmbChannels.FormattingEnabled = true;
+            this.cmbChannels.Location = new System.Drawing.Point(63, 104);
+            this.cmbChannels.Name = "cmbDataSource";
+            this.cmbChannels.Size = new System.Drawing.Size(154, 21);
+            this.cmbChannels.TabIndex = 6;
+            this.cmbChannels.SelectedIndexChanged += new System.EventHandler(this.PlotOption_Changed);
             // 
             // lblData
             // 
@@ -441,7 +441,7 @@
         private System.Windows.Forms.NumericUpDown nudHeight;
         private System.Windows.Forms.NumericUpDown nudWidth;
         private System.Windows.Forms.GroupBox gbSource;
-        private System.Windows.Forms.ComboBox cmbDataSource;
+        private System.Windows.Forms.ComboBox cmbChannels;
         private System.Windows.Forms.Label lblData;
         private System.Windows.Forms.ComboBox cbSourceY;
         private System.Windows.Forms.Label lblSourceYAxis;

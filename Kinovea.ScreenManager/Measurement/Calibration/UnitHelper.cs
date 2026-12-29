@@ -337,7 +337,6 @@ namespace Kinovea.ScreenManager
 
         /// <summary>
         /// Convert a frequency in hertz to the user-preferred cadence unit.
-        
         /// </summary>
         public static float ConvertFrequency(float hertz, CadenceUnit unit)
         {

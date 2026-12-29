@@ -2648,7 +2648,7 @@ namespace Kinovea.ScreenManager
             if (track == null)
                 return;
 
-            kinematicsPanel.RefreshTrack(track);
+            kinematicsPanel.AfterTrackChanged(track);
         }
 
         /// <summary>

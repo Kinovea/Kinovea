@@ -61,7 +61,7 @@
             this.cmbTimeModel = new System.Windows.Forms.ComboBox();
             this.lblTimeModel = new System.Windows.Forms.Label();
             this.clbSources = new System.Windows.Forms.CheckedListBox();
-            this.cmbPlotSpec = new System.Windows.Forms.ComboBox();
+            this.cmbChannels = new System.Windows.Forms.ComboBox();
             this.lblData = new System.Windows.Forms.Label();
             this.tabControl.SuspendLayout();
             this.pagePlot.SuspendLayout();
@@ -420,7 +420,7 @@
             this.gbSource.Controls.Add(this.cmbTimeModel);
             this.gbSource.Controls.Add(this.lblTimeModel);
             this.gbSource.Controls.Add(this.clbSources);
-            this.gbSource.Controls.Add(this.cmbPlotSpec);
+            this.gbSource.Controls.Add(this.cmbChannels);
             this.gbSource.Controls.Add(this.lblData);
             this.gbSource.Location = new System.Drawing.Point(784, 34);
             this.gbSource.Name = "gbSource";
@@ -469,14 +469,14 @@
             // 
             // cmbPlotSpec
             // 
-            this.cmbPlotSpec.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left) 
+            this.cmbChannels.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left) 
             | System.Windows.Forms.AnchorStyles.Right)));
-            this.cmbPlotSpec.FormattingEnabled = true;
-            this.cmbPlotSpec.Location = new System.Drawing.Point(63, 137);
-            this.cmbPlotSpec.Name = "cmbPlotSpec";
-            this.cmbPlotSpec.Size = new System.Drawing.Size(130, 21);
-            this.cmbPlotSpec.TabIndex = 6;
-            this.cmbPlotSpec.SelectedIndexChanged += new System.EventHandler(this.PlotSpec_Changed);
+            this.cmbChannels.FormattingEnabled = true;
+            this.cmbChannels.Location = new System.Drawing.Point(63, 137);
+            this.cmbChannels.Name = "cmbPlotSpec";
+            this.cmbChannels.Size = new System.Drawing.Size(130, 21);
+            this.cmbChannels.TabIndex = 6;
+            this.cmbChannels.SelectedIndexChanged += new System.EventHandler(this.PlotSpec_Changed);
             // 
             // lblData
             // 
@@ -544,7 +544,7 @@
         private System.Windows.Forms.NumericUpDown nudHeight;
         private System.Windows.Forms.NumericUpDown nudWidth;
         private System.Windows.Forms.GroupBox gbSource;
-        private System.Windows.Forms.ComboBox cmbPlotSpec;
+        private System.Windows.Forms.ComboBox cmbChannels;
         private System.Windows.Forms.Label lblData;
         private System.Windows.Forms.TabPage pageAbout;
         private System.Windows.Forms.RichTextBox rtbInfo1;

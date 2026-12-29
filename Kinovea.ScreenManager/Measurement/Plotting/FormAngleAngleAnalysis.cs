@@ -37,7 +37,8 @@ namespace Kinovea.ScreenManager
             plotHelper = new PlotHelper(plotView);
             Localize();
             PopulateDataSources();
-            PopulatePlotSpecifications();
+            KinematicsPlotHelper.PopulateAngleAngleChannels(cmbChannels);
+            cmbChannels.SelectedIndex = 0;
 
             UpdatePlot();
         }
@@ -84,25 +85,6 @@ namespace Kinovea.ScreenManager
             }
         }
 
-        private void PopulatePlotSpecifications()
-        {
-            string v = metadata.CalibrationHelper.GetSpeedAbbreviation();
-            string a = metadata.CalibrationHelper.GetAccelerationAbbreviation();
-            string theta = metadata.CalibrationHelper.GetAngleAbbreviation();
-            string omega = metadata.CalibrationHelper.GetAngularVelocityAbbreviation();
-            string alpha = metadata.CalibrationHelper.GetAngularAccelerationAbbreviation();
-            
-            AddPlotSpecification(Kinematics.AngularPosition, theta, ScreenManagerLang.DataAnalysis_AngularPosition);
-            AddPlotSpecification(Kinematics.AngularVelocity, omega, ScreenManagerLang.dlgConfigureTrajectory_ExtraData_AngularVelocity);
-            AddPlotSpecification(Kinematics.TangentialVelocity, v, ScreenManagerLang.DataAnalysis_TangentialVelocity);
-            cmbDataSource.SelectedIndex = 0;
-        }
-
-        private void AddPlotSpecification(Kinematics component, string abbreviation, string label)
-        {
-            cmbDataSource.Items.Add(new TimeSeriesPlotSpecification(label, component, abbreviation));
-        }
-
         private void PlotOption_Changed(object sender, EventArgs e)
         {
             manualUpdate = true;
@@ -119,11 +101,11 @@ namespace Kinovea.ScreenManager
             if (xSeries == null || ySeries == null || xSeries == ySeries)
                 return;
 
-            TimeSeriesPlotSpecification spec = cmbDataSource.SelectedItem as TimeSeriesPlotSpecification;
-            if (spec == null)
+            KinematicsChannelDescriptor desc = cmbChannels.SelectedItem as KinematicsChannelDescriptor;
+            if (desc == null)
                 return;
 
-            PlotModel model = CreatePlot(xSeries, ySeries, spec.Channel, spec.Abbreviation, spec.Label);
+            PlotModel model = CreatePlot(xSeries, ySeries, desc.Channel, desc.Label);
 
             plotView.Model = model;
             tbTitle.Text = model.Title;
@@ -131,7 +113,7 @@ namespace Kinovea.ScreenManager
             tbYAxis.Text = model.Axes[1].Title;
         }
 
-        private PlotModel CreatePlot(TimeSeriesPlotData xSeries, TimeSeriesPlotData ySeries, Kinematics component, string abbreviation, string title)
+        private PlotModel CreatePlot(TimeSeriesPlotData xSeries, TimeSeriesPlotData ySeries, Kinematics channel, string title)
         {
             if (xSeries == null || ySeries == null || xSeries == ySeries)
                 return null;
@@ -140,6 +122,8 @@ namespace Kinovea.ScreenManager
             model.PlotType = PlotType.XY;
 
             model.Title = string.Format("{0} v {1} - {2}", xSeries.Label, ySeries.Label, title);
+
+            string abbreviation = KinematicsPlotHelper.GetUnitAbbreviation(channel, metadata);
 
             LinearAxis xAxis = new LinearAxis();
             xAxis.Position = AxisPosition.Bottom;
@@ -165,8 +149,8 @@ namespace Kinovea.ScreenManager
             series.MarkerType = MarkerType.Circle;
             series.Smooth = true;
 
-            double[] xPoints = xSeries.TimeSeriesCollection[component];
-            double[] yPoints = ySeries.TimeSeriesCollection[component];
+            double[] xPoints = xSeries.TimeSeriesCollection[channel];
+            double[] yPoints = ySeries.TimeSeriesCollection[channel];
             long[] xTimes = xSeries.TimeSeriesCollection.Times;
             long[] yTimes = ySeries.TimeSeriesCollection.Times;
 
@@ -199,14 +183,6 @@ namespace Kinovea.ScreenManager
             model.Series.Add(series);
 
             return model;
-        }
-
-        private double TimestampToMilliseconds(long ts)
-        {
-            long relative = ts - metadata.SelectionStart;
-            double seconds = (double)relative / metadata.AverageTimeStampsPerSecond;
-            double milliseconds = (seconds * 1000) / metadata.HighSpeedFactor;
-            return milliseconds;
         }
 
         private void LabelsChanged(object sender, EventArgs e)

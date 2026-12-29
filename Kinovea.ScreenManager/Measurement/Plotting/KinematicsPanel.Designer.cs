@@ -36,10 +36,10 @@ namespace Kinovea.ScreenManager
         private void InitializeComponent()
         {
       this.components = new System.ComponentModel.Container();
-      this.cmbTrack = new System.Windows.Forms.ComboBox();
+      this.cmbTracks = new System.Windows.Forms.ComboBox();
       this.pnlHeader = new System.Windows.Forms.Panel();
       this.chkDarkMode = new System.Windows.Forms.CheckBox();
-      this.cmbPlotSpec = new System.Windows.Forms.ComboBox();
+      this.cmbChannels = new System.Windows.Forms.ComboBox();
       this.chkStats = new System.Windows.Forms.CheckBox();
       this.btnRefit = new System.Windows.Forms.Button();
       this.btnRefresh = new System.Windows.Forms.Button();
@@ -52,25 +52,25 @@ namespace Kinovea.ScreenManager
       // 
       // cmbTrack
       // 
-      this.cmbTrack.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
-      this.cmbTrack.FormattingEnabled = true;
-      this.cmbTrack.Location = new System.Drawing.Point(21, 2);
-      this.cmbTrack.Name = "cmbTrack";
-      this.cmbTrack.Size = new System.Drawing.Size(180, 24);
-      this.cmbTrack.TabIndex = 0;
-      this.cmbTrack.SelectionChangeCommitted += new System.EventHandler(this.cmbTrack_SelectionChangeCommitted);
+      this.cmbTracks.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+      this.cmbTracks.FormattingEnabled = true;
+      this.cmbTracks.Location = new System.Drawing.Point(21, 2);
+      this.cmbTracks.Name = "cmbTrack";
+      this.cmbTracks.Size = new System.Drawing.Size(180, 24);
+      this.cmbTracks.TabIndex = 0;
+      this.cmbTracks.SelectionChangeCommitted += new System.EventHandler(this.cmbTracks_SelectionChangeCommitted);
       // 
       // pnlHeader
       // 
       this.pnlHeader.BackColor = System.Drawing.Color.White;
       this.pnlHeader.Controls.Add(this.chkDarkMode);
-      this.pnlHeader.Controls.Add(this.cmbPlotSpec);
+      this.pnlHeader.Controls.Add(this.cmbChannels);
       this.pnlHeader.Controls.Add(this.chkStats);
       this.pnlHeader.Controls.Add(this.btnRefit);
       this.pnlHeader.Controls.Add(this.btnRefresh);
       this.pnlHeader.Controls.Add(this.btnClose);
       this.pnlHeader.Controls.Add(this.btnExport);
-      this.pnlHeader.Controls.Add(this.cmbTrack);
+      this.pnlHeader.Controls.Add(this.cmbTracks);
       this.pnlHeader.Dock = System.Windows.Forms.DockStyle.Top;
       this.pnlHeader.Location = new System.Drawing.Point(0, 0);
       this.pnlHeader.Name = "pnlHeader";
@@ -94,13 +94,13 @@ namespace Kinovea.ScreenManager
       // 
       // cmbPlotSpec
       // 
-      this.cmbPlotSpec.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
-      this.cmbPlotSpec.FormattingEnabled = true;
-      this.cmbPlotSpec.Location = new System.Drawing.Point(215, 2);
-      this.cmbPlotSpec.Name = "cmbPlotSpec";
-      this.cmbPlotSpec.Size = new System.Drawing.Size(190, 24);
-      this.cmbPlotSpec.TabIndex = 22;
-      this.cmbPlotSpec.SelectionChangeCommitted += new System.EventHandler(this.cmbPlotSpec_SelectionChangeCommitted);
+      this.cmbChannels.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+      this.cmbChannels.FormattingEnabled = true;
+      this.cmbChannels.Location = new System.Drawing.Point(215, 2);
+      this.cmbChannels.Name = "cmbPlotSpec";
+      this.cmbChannels.Size = new System.Drawing.Size(190, 24);
+      this.cmbChannels.TabIndex = 22;
+      this.cmbChannels.SelectionChangeCommitted += new System.EventHandler(this.cmbChannel_SelectionChangeCommitted);
       // 
       // chkStats
       // 
@@ -200,7 +200,7 @@ namespace Kinovea.ScreenManager
 
         #endregion
 
-        private System.Windows.Forms.ComboBox cmbTrack;
+        private System.Windows.Forms.ComboBox cmbTracks;
         private System.Windows.Forms.Panel pnlHeader;
         private OxyPlot.WindowsForms.PlotView plotView;
         private System.Windows.Forms.Button btnExport;
@@ -209,7 +209,7 @@ namespace Kinovea.ScreenManager
         private System.Windows.Forms.Button btnRefresh;
         private System.Windows.Forms.ToolTip toolTips;
         private System.Windows.Forms.CheckBox chkStats;
-        private System.Windows.Forms.ComboBox cmbPlotSpec;
+        private System.Windows.Forms.ComboBox cmbChannels;
         private System.Windows.Forms.CheckBox chkDarkMode;
     }
 }

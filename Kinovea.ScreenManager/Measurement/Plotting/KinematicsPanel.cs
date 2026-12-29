@@ -53,20 +53,23 @@ namespace Kinovea.ScreenManager
         #endregion
 
         #region Members
+        // Source of data
         private Metadata metadata;
         private List<DrawingTrack> listedTracks = new List<DrawingTrack>();
         private DrawingTrack selectedTrack;
-        private TimeSeriesPlotSpecification selectedChannel;
+        private KinematicsChannelDescriptor selectedChannel;
+        private long seekStart = -1;
+        private long seekEnd = -1;
+
+        // Prepared data for plotting, built from the selected track and channel.
         private KinematicsTimeline timeline;
-        private string unitAbbreviation = "";
         private TimeSeriesCollection plottedCollection;
         private Color plottedColor = Color.Empty;
 
         private long cursorTimestamp = -1;
-        private long seekStart = -1;
-        private long seekEnd = -1;
         private long lastSeekTimestamp = -1;
 
+        // Long lived plot elements.
         private LineAnnotation cursor;
         private PointAnnotation valueMarker;
         private LinearAxis xAxis;
@@ -90,10 +93,10 @@ namespace Kinovea.ScreenManager
 
             BuildExportMenu();
 
-            // Header controls
+            // Header tool bar
             chkStats.CheckedChanged += (s, e) => RebuildPlot(true);
             btnExport.Click += (s, e) => mnuExport.Show(btnExport, new Point(0, btnExport.Height));
-            btnRefresh.Click += (s, e) => { RefreshSelectedTrack(true); plotView.Focus(); };
+            btnRefresh.Click += (s, e) => ForceUpdateSelectedTrack();
             btnRefit.Click += (s, e) => RefitView();
             btnClose.Click += (s, e) => CloseAsked?.Invoke(this, EventArgs.Empty);
 
@@ -134,33 +137,76 @@ namespace Kinovea.ScreenManager
             plotView.InvalidatePlot(false);
         }
 
-        #region Track and kinematics selection
         /// <summary>
-        /// Set the metadata of the video whose trajectories are listed, and update the list.
+        /// Reset the selected track and invalidate dependent variables.
+        /// Does not reset the selected channel.
+        /// </summary>
+        private void ResetPlotState()
+        {
+            selectedTrack = null;
+
+            timeline = null;
+            plottedCollection = null;
+            plottedColor = Color.Empty;
+
+            cursor = null;
+            valueMarker = null;
+            xAxis = null;
+
+            plotView.Model = null;
+        }
+
+        /// <summary>
+        /// Forget everything.
+        /// </summary>
+        public void Clear()
+        {
+            ResetPlotState();
+
+            metadata = null;
+            listedTracks.Clear();
+            cmbTracks.Items.Clear();
+
+            selectedChannel = null;
+            cmbChannels.Items.Clear();
+
+            seekStart = -1;
+            seekEnd = -1;
+            lastSeekTimestamp = -1;
+            cursorTimestamp = -1;
+        }
+
+        #region Update after changes in video/metadata/seek range/track list.
+
+        /// <summary>
+        /// Set the metadata and update the list.
         /// </summary>
         public void SetMetadata(Metadata metadata)
         {
             if (this.metadata != metadata)
             {
-                // Another video: start over, the plot is rebuilt by UpdateTrackList.
-                selectedTrack = null;
+                // New video: start over.
+                // The plot will be rebuilt in UpdateTrackList.
+                ResetPlotState();
                 selectedChannel = null;
-                timeline = null;
-                plottedCollection = null;
-                plottedColor = Color.Empty;
-                xAxis = null;
-                cursor = null;
-                valueMarker = null;
-                plotView.Model = null;
+                cmbChannels.Items.Clear();
+
+                seekStart = -1;
+                seekEnd = -1;
             }
 
+            // FIXME:
+            // The kinematics channel drop down uses the preferred unit from the metadata,
+            // so it must be updated even if the metadata instance is still the same.
+            // Instead we should have a separate function CalibrationChanged().
+
             this.metadata = metadata;
-            PopulatePlotSpecifications();
+            PopulateKinematicsChannels();
             UpdateTrackList();
         }
 
         /// <summary>
-        /// Set the range of video timestamps the user can seek to from the plot, typically the working zone.
+        /// Set the range of timestamps we can seek to in the plot, typically the working zone.
         /// </summary>
         public void SetSeekRange(long start, long end)
         {
@@ -169,19 +215,36 @@ namespace Kinovea.ScreenManager
         }
 
         /// <summary>
-        /// Rebuild the drop-down from the trajectories and choose the one to show:
-        /// the current one if it still exists, otherwise the first one with data, otherwise the first one.
-        /// The plot is rebuilt only if the selection or its data changed.
+        /// Setup the drop-down with the kinematics that can be plotted.
+        /// Keep the current selection if available.
+        /// This makes use of the preferred unit so should be called after metadata changes.
         /// </summary>
-        public void UpdateTrackList()
+        private void PopulateKinematicsChannels()
         {
-            UpdateTrackList(selectedTrack != null ? selectedTrack.Id : Guid.Empty);
+            Kinematics memoSelectedChannel = selectedChannel != null ? selectedChannel.Channel : Kinematics.LinearSpeed;
+            cmbChannels.Items.Clear();
+
+            KinematicsPlotHelper.PopulateLinearKinematicsChannels(cmbChannels);
+
+            selectedChannel = cmbChannels.Items
+                .Cast<KinematicsChannelDescriptor>()
+                .FirstOrDefault(s => s.Channel == memoSelectedChannel);
+
+            cmbChannels.SelectedItem = selectedChannel;
         }
 
         /// <summary>
-        /// Rebuild the drop-down and select the track with the passed id if it exists.
-        /// The selected track is only replaced after the comparison with the one currently plotted,
-        /// so a change of track always gets the default view.
+        /// Rebuild the drop-down from the tracks and choose the one to show.
+        /// </summary>
+        public void UpdateTrackList()
+        {
+            Guid preferredTrackId = selectedTrack != null ? selectedTrack.Id : Guid.Empty;
+            UpdateTrackList(preferredTrackId);
+        }
+
+        /// <summary>
+        /// Rebuild the drop-down from the tracks and choose the one to show.
+        /// The plot is rebuilt only if the selection or its data changed.
         /// </summary>
         private void UpdateTrackList(Guid preferred)
         {
@@ -202,7 +265,7 @@ namespace Kinovea.ScreenManager
                 }
             }
                 
-            // If not, find the first trajectory with at least two finite values in the selected channel.
+            // If not, find the first track with at least two finite values in the selected channel.
             if (index < 0)
             {
                 for (int i = 0; i < listedTracks.Count; i++)
@@ -222,162 +285,152 @@ namespace Kinovea.ScreenManager
             }
 
             // Build the combo box with the names of the tracks.
-            cmbTrack.BeginUpdate();
-            cmbTrack.Items.Clear();
+            cmbTracks.BeginUpdate();
+            cmbTracks.Items.Clear();
             foreach (DrawingTrack track in listedTracks)
             {
-                cmbTrack.Items.Add(track.Name ?? "");
+                cmbTracks.Items.Add(track.Name ?? "");
             }
-
-            cmbTrack.SelectedIndex = index;
-            cmbTrack.EndUpdate();
+            cmbTracks.SelectedIndex = index;
+            cmbTracks.EndUpdate();
 
             DrawingTrack newTrack = index >= 0 ? listedTracks[index] : null;
             bool selectedTrackChanged = newTrack != selectedTrack;
+            TimeSeriesCollection newCollection = newTrack != null ? newTrack.TimeSeriesCollection : null;
+            bool dataChanged = !ReferenceEquals(plottedCollection, newCollection);
+
             selectedTrack = newTrack;
 
-            // Build a plot-friendly version of the selected time series.
-            if (selectedTrackChanged)
+            if (selectedTrackChanged || dataChanged)
             {
-                timeline = newTrack != null ? BuildTimeline(metadata, selectedTrack, selectedChannel) : null;
-                plottedCollection = newTrack.TimeSeriesCollection;
+                RebuildSelectedTimeline(!selectedTrackChanged);
             }
-
-            if (plotView.Model == null || selectedTrackChanged)
+            else if (plotView.Model == null)
             {
-                RebuildPlot(!selectedTrackChanged);
+                RebuildPlot(false);
             }
         }
 
+        #endregion
+
+        #region Track and kinematics channel selection
         /// <summary>
         /// Select the passed track in the drop-down and show it.
+        /// This is called by the main UI, when using the "Show in kinematics panel" context menu on a track.
         /// </summary>
         public void SelectTrack(DrawingTrack track)
         {
-            if (track == null || metadata == null || !metadata.Tracks().Contains(track))
+            if (track == null)
                 return;
 
-            UpdateTrackList(track.Id);
+            int index = listedTracks.IndexOf(track);
+            if (index < 0)
+                return;
+
+            cmbTracks.SelectedIndex = index;
+
+            if (selectedTrack == track)
+                return;
+
+            selectedTrack = track;
+            bool keepZoom = false;
+            RebuildSelectedTimeline(keepZoom);
         }
 
         /// <summary>
-        /// A track was changed outside the panel (name, color, data or tracking status).
+        /// A track was changed outside the panel (name, color, tracking data or tracking status).
         /// Update its name in the drop-down and, if it is the one shown, rebuild the plot only when
         /// its color or data changed, keeping the visible time range.
         /// The kinematics are not recomputed, the track already keeps them up to date.
         /// </summary>
-        public void RefreshTrack(DrawingTrack track)
+        public void AfterTrackChanged(DrawingTrack track)
         {
             if (metadata == null || track == null)
                 return;
 
             int index = listedTracks.IndexOf(track);
             if (index < 0)
-            {
-                UpdateTrackList();
                 return;
-            }
 
             string name = track.Name ?? "";
-            bool nameChanged = (string)cmbTrack.Items[index] != name;
+            bool nameChanged = (string)cmbTracks.Items[index] != name;
             if (nameChanged)
             {
-                cmbTrack.Items[index] = name;
+                // Update the name of the track in the drop down.
+                cmbTracks.Items[index] = name;
             }
 
             if (track != selectedTrack)
-                return;
-
-            // When kinematics are rebuilt the track creates a new collection.
-            bool dataChanged = !ReferenceEquals(plottedCollection, track.TimeSeriesCollection);
-            if (dataChanged)
             {
-                timeline = BuildTimeline(metadata, track, selectedChannel);
-                plottedCollection = track.TimeSeriesCollection;
+                // The updated track is not the selected one, no need to rebuild the plot.
+                // The new data will be used when the user selects it in the drop-down.
+                return;
             }
-            
+
+            // When kinematics data are recomputed the track creates a new collection
+            // so we can check via reference equality instead of comparing the arrays.
+            bool dataChanged = !ReferenceEquals(plottedCollection, track.TimeSeriesCollection);
             bool colorChanged = track.MainColor.ToArgb() != plottedColor.ToArgb();
 
-            if (plotView.Model == null || nameChanged || dataChanged || colorChanged)
+            if (dataChanged)
+            {
+                RebuildSelectedTimeline(true);
+            }
+            else if (plotView.Model == null || nameChanged || colorChanged)
             {
                 RebuildPlot(true);
             }
         }
 
         /// <summary>
-        /// Forget the tracks and clear the plot. The seek range is kept.
-        /// </summary>
-        public void Clear()
-        {
-            metadata = null;
-            listedTracks.Clear();
-            selectedTrack = null;
-            selectedChannel = null;
-            timeline = null;
-            plottedCollection = null;
-            cursor = null;
-            cursorTimestamp = -1;
-            valueMarker = null;
-            xAxis = null;
-            cmbTrack.Items.Clear();
-            plotView.Model = null;
-        }
-
-        /// <summary>
         /// The user selected a different track in the drop-down.
         /// </summary>
-        private void cmbTrack_SelectionChangeCommitted(object sender, EventArgs e)
+        private void cmbTracks_SelectionChangeCommitted(object sender, EventArgs e)
         {
-            int index = cmbTrack.SelectedIndex;
-            if (index < 0 || index >= listedTracks.Count || listedTracks[index] == selectedTrack)
+            int index = cmbTracks.SelectedIndex;
+            if (index < 0 || index >= listedTracks.Count)
                 return;
 
-            selectedTrack = listedTracks[index];
-            timeline = BuildTimeline(metadata, selectedTrack, selectedChannel);
-            plottedCollection = selectedTrack.TimeSeriesCollection;
-            RebuildPlot(false);
+            // Bail out if it's already selected track.
+            if (listedTracks[index] == selectedTrack)
+                return;
 
-            // Give the focus back to the plot so the arrow keys step the video instead of changing the track.
+            bool keepZoom = false;
+            selectedTrack = listedTracks[index];
+            RebuildSelectedTimeline(keepZoom);
             plotView.Focus();
         }
 
-        private void cmbPlotSpec_SelectionChangeCommitted(object sender, EventArgs e)
+        /// <summary>
+        /// The user selected a different kinematics channel in the drop-down.
+        /// </summary>
+        private void cmbChannel_SelectionChangeCommitted(object sender, EventArgs e)
         {
             if (metadata == null)
                 return;
 
-            selectedChannel = cmbPlotSpec.SelectedItem as TimeSeriesPlotSpecification;
+            selectedChannel = cmbChannels.SelectedItem as KinematicsChannelDescriptor;
             if (selectedChannel == null)
                 return;
 
-            unitAbbreviation = selectedChannel.Abbreviation;
-
-            if (selectedTrack == null)
-            {
-                timeline = null;
-                plottedCollection = null;
-                return;
-            }
-
-            timeline = BuildTimeline(metadata, selectedTrack, selectedChannel);
-            plottedCollection = selectedTrack.TimeSeriesCollection;
-            RebuildPlot(false);
+            RebuildSelectedTimeline(false);
             plotView.Focus();
         }
 
         /// <summary>
+        /// Manual refresh in-place requested by the user.
         /// Recompute the kinematics of the selected track and rebuild the plot.
-        /// When keepZoom is true the time range currently visible is kept, otherwise the plot shows the range of the track.
         /// </summary>
-        private void RefreshSelectedTrack(bool keepZoom)
+        private void ForceUpdateSelectedTrack()
         {
             if (metadata == null || selectedTrack == null || selectedChannel == null)
                 return;
 
+            // Force update the data.
             selectedTrack.UpdateKinematics();
-            timeline = BuildTimeline(metadata, selectedTrack, selectedChannel);
-            plottedCollection = selectedTrack.TimeSeriesCollection;
-            RebuildPlot(keepZoom);
+
+            RebuildSelectedTimeline(true);
+            plotView.Focus();
         }
 
         /// <summary>
@@ -410,52 +463,19 @@ namespace Kinovea.ScreenManager
         }
 
         /// <summary>
-        /// Setup the drop-down with the kinematics that can be plotted.
+        /// Rebuild the timeline of the currently selected track and channel, and rebuild the plot.
         /// </summary>
-        private void PopulatePlotSpecifications()
+        private void RebuildSelectedTimeline(bool keepZoom)
         {
-            Kinematics channel = selectedChannel != null ? selectedChannel.Channel : Kinematics.LinearSpeed;
-            cmbPlotSpec.Items.Clear();
-
-            if (metadata == null)
-                return;
-
-            string d = metadata.CalibrationHelper.GetLengthAbbreviation();
-            string v = metadata.CalibrationHelper.GetSpeedAbbreviation();
-            string a = metadata.CalibrationHelper.GetAccelerationAbbreviation();
-
-            AddPlotSpecification(Kinematics.X, d, ScreenManagerLang.dlgConfigureTrajectory_ExtraData_HorizontalPosition);
-            AddPlotSpecification(Kinematics.Y, d, ScreenManagerLang.dlgConfigureTrajectory_ExtraData_VerticalPosition);
-
-            AddPlotSpecification(Kinematics.LinearDistance, d, ScreenManagerLang.dlgConfigureTrajectory_ExtraData_TotalDistance);
-            AddPlotSpecification(Kinematics.LinearHorizontalDisplacement, d, ScreenManagerLang.dlgConfigureTrajectory_ExtraData_TotalHorizontalDisplacement);
-            AddPlotSpecification(Kinematics.LinearVerticalDisplacement, d, ScreenManagerLang.dlgConfigureTrajectory_ExtraData_TotalVerticalDisplacement);
-
-            AddPlotSpecification(Kinematics.LinearSpeed, v, ScreenManagerLang.dlgConfigureTrajectory_ExtraData_Speed);
-            AddPlotSpecification(Kinematics.LinearHorizontalVelocity, v, ScreenManagerLang.dlgConfigureTrajectory_ExtraData_HorizontalVelocity);
-            AddPlotSpecification(Kinematics.LinearVerticalVelocity, v, ScreenManagerLang.dlgConfigureTrajectory_ExtraData_VerticalVelocity);
-
-            AddPlotSpecification(Kinematics.LinearAcceleration, a, ScreenManagerLang.dlgConfigureTrajectory_ExtraData_Acceleration);
-            AddPlotSpecification(Kinematics.LinearHorizontalAcceleration, a, ScreenManagerLang.dlgConfigureTrajectory_ExtraData_HorizontalAcceleration);
-            AddPlotSpecification(Kinematics.LinearVerticalAcceleration, a, ScreenManagerLang.dlgConfigureTrajectory_ExtraData_VerticalAcceleration);
-        
-            selectedChannel = cmbPlotSpec.Items
-                .Cast<TimeSeriesPlotSpecification>()
-                .FirstOrDefault(s => s.Channel == channel);
-
-            cmbPlotSpec.SelectedItem = selectedChannel;
-            unitAbbreviation = selectedChannel != null ? selectedChannel.Abbreviation : "";
-        }
-
-        private void AddPlotSpecification(Kinematics component, string abbreviation, string label)
-        {
-            cmbPlotSpec.Items.Add(new TimeSeriesPlotSpecification(label, component, abbreviation));
+            timeline = BuildTimeline(metadata, selectedTrack, selectedChannel);
+            plottedCollection = selectedTrack != null ? selectedTrack.TimeSeriesCollection : null;
+            RebuildPlot(keepZoom);
         }
 
         /// <summary>
         /// Build a time series ready to be plotted.
         /// </summary>
-        private KinematicsTimeline BuildTimeline(Metadata metadata, DrawingTrack track, TimeSeriesPlotSpecification spec)
+        private KinematicsTimeline BuildTimeline(Metadata metadata, DrawingTrack track, KinematicsChannelDescriptor spec)
         {
             if (metadata == null || track == null || spec == null)
                 return KinematicsTimeline.Empty();
@@ -504,38 +524,6 @@ namespace Kinovea.ScreenManager
             plotView.InvalidatePlot(false);
         }
 
-        /// <summary>
-        /// Move the marker on the curve to the passed time and show the value there.
-        /// The marker is removed from the plot while the time is outside the range of the time series.
-        /// </summary>
-        private void UpdateValueMarker(PlotModel model, double x)
-        {
-            if (model == null || valueMarker == null || timeline == null)
-                return;
-
-            double value = timeline.ValueAt(x);
-            bool shown = model.Annotations.Contains(valueMarker);
-
-            if (double.IsNaN(value))
-            {
-                if (shown)
-                    model.Annotations.Remove(valueMarker);
-
-                return;
-            }
-
-            // Show the text above the point, except near the top of the plot where it would be cut.
-            Axis yAxis = model.DefaultYAxis;
-            double range = yAxis == null ? 0 : yAxis.ActualMaximum - yAxis.ActualMinimum;
-            bool nearTop = range > 0 && value > yAxis.ActualMinimum + 0.85 * range;
-            valueMarker.TextVerticalAlignment = nearTop ? VerticalAlignment.Top : VerticalAlignment.Bottom;
-
-            valueMarker.X = x;
-            valueMarker.Y = value;
-            valueMarker.Text = string.Format("{0} {1}", FormatValue(value), unitAbbreviation);
-            if (!shown)
-                model.Annotations.Add(valueMarker);
-        }
         #endregion
 
         #region Plot interaction
@@ -562,6 +550,10 @@ namespace Kinovea.ScreenManager
             return controller;
         }
 
+        /// <summary>
+        /// Remove all keyboard bindings from the controller, 
+        /// so that arrow keys and other shortcuts do not pan or zoom the plot.
+        /// </summary>
         private static void UnbindKeyboard(PlotController controller)
         {
             // Keys bound by the default OxyPlot 1.0 controller.
@@ -576,6 +568,44 @@ namespace Kinovea.ScreenManager
             controller.UnbindKeyDown(OxyKey.Home);
             controller.UnbindKeyDown(OxyKey.C, OxyModifierKeys.Control | OxyModifierKeys.Alt);
             controller.UnbindKeyDown(OxyKey.R, OxyModifierKeys.Control | OxyModifierKeys.Alt);
+        }
+
+        /// <summary>
+        /// Move the marker on the curve to the passed time and show the value there.
+        /// The marker is removed from the plot while the time is outside the range of the time series.
+        /// </summary>
+        private void UpdateValueMarker(PlotModel model, double x)
+        {
+            if (model == null || valueMarker == null || timeline == null)
+                return;
+
+            double value = timeline.ValueAt(x);
+            bool shown = model.Annotations.Contains(valueMarker);
+
+            if (double.IsNaN(value))
+            {
+                if (shown)
+                {
+                    model.Annotations.Remove(valueMarker);
+                }
+
+                return;
+            }
+
+            // Show the text above the point, except near the top of the plot where it would be cut.
+            Axis yAxis = model.DefaultYAxis;
+            double range = yAxis == null ? 0 : yAxis.ActualMaximum - yAxis.ActualMinimum;
+            bool nearTop = range > 0 && value > yAxis.ActualMinimum + 0.85 * range;
+            valueMarker.TextVerticalAlignment = nearTop ? VerticalAlignment.Top : VerticalAlignment.Bottom;
+
+            valueMarker.X = x;
+            valueMarker.Y = value;
+            valueMarker.Text = string.Format("{0} {1}", FormatValue(value), GetUnitAbbreviation());
+            
+            if (!shown)
+            {
+                model.Annotations.Add(valueMarker);
+            }
         }
 
         private static bool IsInPlotArea(IPlotView view, ScreenPoint p)
@@ -635,11 +665,14 @@ namespace Kinovea.ScreenManager
                 e.Handled = true;
             }
         }
-
         #endregion
 
         #region Plot creation and configuration
-        private PlotModel CreatePlot(string abbreviation)
+
+        /// <summary>
+        /// Create a plot with axes, grid, series and annotations.
+        /// </summary>
+        private PlotModel CreatePlot()
         {
             PlotModel model = new PlotModel();
             model.PlotType = PlotType.XY;
@@ -651,9 +684,11 @@ namespace Kinovea.ScreenManager
             xAxis.MinorGridlineStyle = OxyPlot.LineStyle.Dot;
             model.Axes.Add(xAxis);
 
+            string unitAbbreviation = GetUnitAbbreviation();
+
             LinearAxis yAxis = new LinearAxis();
             yAxis.Position = AxisPosition.Left;
-            yAxis.Title = abbreviation;
+            yAxis.Title = unitAbbreviation;
             yAxis.MajorGridlineStyle = OxyPlot.LineStyle.Solid;
             yAxis.MinorGridlineStyle = OxyPlot.LineStyle.Dot;
             yAxis.MinimumPadding = 0.05;
@@ -661,7 +696,7 @@ namespace Kinovea.ScreenManager
             model.Axes.Add(yAxis);
 
             bool showStats = chkStats.Checked;
-            model.Series.Add(CreateSeries(selectedTrack, timeline, abbreviation, showStats));
+            model.Series.Add(CreateSeries(selectedTrack, timeline, unitAbbreviation, showStats));
             if (showStats)
             {
                 AddStatistics(model, selectedTrack, timeline);
@@ -760,7 +795,6 @@ namespace Kinovea.ScreenManager
 
         /// <summary>
         /// Show the whole time range of the time series. 
-        /// This is the default view, obtained by the auto-range of the time axis.
         /// </summary>
         private void RefitView()
         {
@@ -799,16 +833,15 @@ namespace Kinovea.ScreenManager
                 return;
             }
 
-            PlotModel model = CreatePlot(unitAbbreviation);
+            PlotModel model = CreatePlot();
             if (!double.IsNaN(visibleMinimum) && !double.IsNaN(visibleMaximum) && visibleMinimum < visibleMaximum)
                 xAxis.Zoom(visibleMinimum, visibleMaximum);
 
             plotView.Model = model;
         }
 
-
         /// <summary>
-        /// Mean as a dashed horizontal line, max and min as labelled markers, all in the color of the track.
+        /// Add markers for extra stats. 
         /// </summary>
         private void AddStatistics(PlotModel model, DrawingTrack track, KinematicsTimeline timeline)
         {
@@ -823,7 +856,7 @@ namespace Kinovea.ScreenManager
             mean.Color = color;
             mean.LineStyle = OxyPlot.LineStyle.Dash;
             mean.StrokeThickness = 1;
-            mean.Text = "\u00D8 " + FormatValue(timeline.Mean);
+            mean.Text = FormatValue(timeline.Mean);
             mean.TextColor = color;
             model.Annotations.Add(mean);
 
@@ -996,7 +1029,7 @@ namespace Kinovea.ScreenManager
 
             List<string> headers = new List<string>();
             headers.Add(CSVHelper.WriteCell(ScreenManagerLang.DataAnalysis_TimeAxisSeconds));
-            headers.Add(CSVHelper.WriteCell(string.Format("{0} ({1})", selectedTrack.Name, unitAbbreviation)));
+            headers.Add(CSVHelper.WriteCell(string.Format("{0} ({1})", selectedTrack.Name, GetUnitAbbreviation())));
             csv.Add(CSVHelper.MakeRow(headers, listSeparator));
 
             for (int i = 0; i < timeline.Count; i++)
@@ -1012,6 +1045,18 @@ namespace Kinovea.ScreenManager
         #endregion
 
         #region Helpers
+
+        /// <summary>
+        /// Get the abbreviation for the currently selected kinematics channel.
+        /// </summary>
+        private string GetUnitAbbreviation()
+        {
+            if (selectedChannel == null)
+                return string.Empty;
+
+            return KinematicsPlotHelper.GetUnitAbbreviation(selectedChannel.Channel, metadata);
+        }
+
         private static OxyColor ToOxyColor(Color c)
         {
             return OxyColor.FromArgb(255, c.R, c.G, c.B);

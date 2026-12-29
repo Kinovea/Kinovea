@@ -37,8 +37,10 @@ namespace Kinovea.ScreenManager
             plotHelper = new PlotHelper(plotView);
             Localize();
             PopulateDataSources();
-            PopulatePlotSpecifications();
+            KinematicsPlotHelper.PopulateAngleKinematicsChannels(cmbChannels);
             PopulateTimeModels();
+
+            cmbChannels.SelectedIndex = 0;
 
             manualUpdate = true;
             UpdatePlot();
@@ -80,39 +82,12 @@ namespace Kinovea.ScreenManager
             }
         }
 
-        private void PopulatePlotSpecifications()
-        {
-            string v = metadata.CalibrationHelper.GetSpeedAbbreviation();
-            string a = metadata.CalibrationHelper.GetAccelerationAbbreviation();
-            string theta = metadata.CalibrationHelper.GetAngleAbbreviation();
-            string omega = metadata.CalibrationHelper.GetAngularVelocityAbbreviation();
-            string alpha = metadata.CalibrationHelper.GetAngularAccelerationAbbreviation();
-
-            // We don't show the relative displacement from frame to frame 
-            // as it is dependent on framerate and thus doesn't make a lot of sense here.
-            AddPlotSpecification(Kinematics.AngularPosition, theta, ScreenManagerLang.DataAnalysis_AngularPosition);
-            AddPlotSpecification(Kinematics.TotalAngularDisplacement, theta, ScreenManagerLang.DataAnalysis_TotalAngularDisplacement);
-            AddPlotSpecification(Kinematics.AngularVelocity, omega, ScreenManagerLang.dlgConfigureTrajectory_ExtraData_AngularVelocity);
-            AddPlotSpecification(Kinematics.TangentialVelocity, v, ScreenManagerLang.DataAnalysis_TangentialVelocity);
-            AddPlotSpecification(Kinematics.AngularAcceleration, alpha, ScreenManagerLang.dlgConfigureTrajectory_ExtraData_AngularAcceleration);
-            AddPlotSpecification(Kinematics.TangentialAcceleration, a, ScreenManagerLang.DataAnalysis_TangentialAcceleration);
-            AddPlotSpecification(Kinematics.CentripetalAcceleration, a, ScreenManagerLang.dlgConfigureTrajectory_ExtraData_CentripetalAcceleration);
-            AddPlotSpecification(Kinematics.ResultantLinearAcceleration, a, ScreenManagerLang.DataAnalysis_ResultantLinearAcceleration);
-
-            cmbDataSource.SelectedIndex = 0;
-        }
-
         private void PopulateTimeModels()
         {
             cmbTimeModel.Items.Add(ScreenManagerLang.DataAnalysis_TimeModel_Absolute);
             cmbTimeModel.Items.Add(ScreenManagerLang.DataAnalysis_TimeModel_Relative);
             cmbTimeModel.Items.Add(ScreenManagerLang.DataAnalysis_TimeModel_Normalized);
             cmbTimeModel.SelectedIndex = 0;
-        }
-
-        private void AddPlotSpecification(Kinematics component, string abbreviation, string label)
-        {
-            cmbDataSource.Items.Add(new TimeSeriesPlotSpecification(label, component, abbreviation));
         }
 
         private void PlotOption_Changed(object sender, EventArgs e)
@@ -148,8 +123,8 @@ namespace Kinovea.ScreenManager
                     enabledSeries.Add(clbSources.Items[i] as TimeSeriesPlotData);
             }
 
-            TimeSeriesPlotSpecification spec = cmbDataSource.SelectedItem as TimeSeriesPlotSpecification;
-            if (spec == null)
+            KinematicsChannelDescriptor desc = cmbChannels.SelectedItem as KinematicsChannelDescriptor;
+            if (desc == null)
                 return;
 
             int selectedTimeModel = cmbTimeModel.SelectedIndex;
@@ -157,7 +132,7 @@ namespace Kinovea.ScreenManager
                 return;
 
             TimeModel timeModel = (TimeModel)selectedTimeModel;
-            PlotModel model = CreatePlot(enabledSeries, spec.Channel, spec.Abbreviation, spec.Label, timeModel);
+            PlotModel model = CreatePlot(enabledSeries, desc.Channel, desc.Label, timeModel);
 
             plotView.Model = model;
         }
@@ -172,7 +147,7 @@ namespace Kinovea.ScreenManager
             tbYAxis.Text = plotView.Model.Axes[1].Title;
         }
 
-        private PlotModel CreatePlot(IEnumerable<TimeSeriesPlotData> timeSeriesPlotData, Kinematics component, string abbreviation, string title, TimeModel timeModel)
+        private PlotModel CreatePlot(IEnumerable<TimeSeriesPlotData> timeSeriesPlotData, Kinematics channel, string title, TimeModel timeModel)
         {
             if (timeSeriesPlotData == null)
                 return null;
@@ -195,6 +170,8 @@ namespace Kinovea.ScreenManager
             else
                 xAxis.Title = "Time";
 
+            string abbreviation = KinematicsPlotHelper.GetUnitAbbreviation(channel, metadata);
+
             LinearAxis yAxis = new LinearAxis();
             yAxis.Position = AxisPosition.Left;
             yAxis.MajorGridlineStyle = LineStyle.Solid;
@@ -212,7 +189,7 @@ namespace Kinovea.ScreenManager
                 series.MarkerType = MarkerType.None;
                 series.Smooth = PreferencesManager.PlayerPreferences.EnableFiltering;
 
-                double[] points = tspd.TimeSeriesCollection[component];
+                double[] points = tspd.TimeSeriesCollection[channel];
                 long[] times = tspd.TimeSeriesCollection.Times;
 
                 double firstTime = TimestampToMilliseconds(times[0]);

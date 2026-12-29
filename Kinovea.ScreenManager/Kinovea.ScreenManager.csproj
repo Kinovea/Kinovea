@@ -373,6 +373,7 @@
     <Compile Include="Measurement\Plotting\KinematicsPanel.Designer.cs">
       <DependentUpon>KinematicsPanel.cs</DependentUpon>
     </Compile>
+    <Compile Include="Measurement\Plotting\KinematicsPlotHelper.cs" />
     <Compile Include="Metadata\Interfaces\ICalibratable.cs" />
     <Compile Include="PlayerScreen\Forms\FormConfigureDrawingName.cs">
       <SubType>Form</SubType>
@@ -446,7 +447,7 @@
     </Compile>
     <Compile Include="Measurement\Plotting\TimeModel.cs" />
     <Compile Include="Measurement\Plotting\TimeSeriesPlotData.cs" />
-    <Compile Include="Measurement\Plotting\TimeSeriesPlotSpecification.cs" />
+    <Compile Include="Measurement\Plotting\KinematicsChannelDescriptor.cs" />
     <Compile Include="Metadata\Styling\AbstractStyleElement.cs" />
     <Compile Include="Metadata\Drawings\Helpers\ArrowHelper.cs" />
     <Compile Include="Metadata\Styling\StyleElements.cs" />
