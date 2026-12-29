@@ -7,28 +7,33 @@ namespace Kinovea.ScreenManager
 {
     public enum Kinematics
     {
-        // The basic coordinates are relative to the (moving) coordinate system origin.
+        // 1. Relative to the (moving) coordinate system origin.
         X,                              // Calibrated horizontal position, optionally filtered.
         Y,                              // Calibrated vertical position, optionally filtered.
         XRaw,                           // Calibrated horizontal position before filtering.
         YRaw,                           // Calibrated vertical position before filtering.
+        DistanceToOrigin,                       // Distance between current coordinates and the origin of the coordinate system.
 
-        TravelDistance,                 // Cumulative distance traveled along the trajectory.
-        
-        DisplacementMagnitude,          // Straight-line distance between current and initial coordinates.
+        // 2. Relative to the initial point of the trajectory.
+        DisplacementMagnitude,          // Distance between current and initial coordinates.
         DisplacementHorizontal,         // Signed difference between current and initial X coordinates.
         DisplacementVertical,           // Signed difference between current and initial Y coordinates.
 
+        // 3. Cumulative over the entire trajectory so far.
+        TravelDistance,                 // Cumulative distance traveled along the trajectory.
+        
+        // Direction vector
         LinearSpeed,                    // Magnitude of velocity estimated from neighboring trajectory points.
         LinearHorizontalVelocity,       // Signed horizontal component of velocity.
         LinearVerticalVelocity,         // Signed vertical component of velocity.
 
+        // Acceleration vector
         LinearAcceleration,             // Rate of change of speed (signed tangential acceleration).
         LinearHorizontalAcceleration,   // Rate of change of horizontal velocity.
         LinearVerticalAcceleration,     // Rate of change of vertical velocity.
 
+        // Angular kinematics
         AngularPosition,                // Measured angle according to the angle measurement options.
-        AngularDisplacement,            // Signed change in angle from the previous sample.
         TotalAngularDisplacement,       // Signed change in angle from the first sample.
 
         AngularVelocity,                // Rate of change of angular position.

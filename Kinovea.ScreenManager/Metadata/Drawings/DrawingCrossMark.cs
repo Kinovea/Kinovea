@@ -155,7 +155,7 @@ namespace Kinovea.ScreenManager
                 CreateMeasureLabelTypeMenu(MeasureLabelType.Name),
                 new ToolStripSeparator(),
                 CreateMeasureLabelTypeMenu(MeasureLabelType.Position),
-                CreateMeasureLabelTypeMenu(MeasureLabelType.Distance),
+                CreateMeasureLabelTypeMenu(MeasureLabelType.DistanceToOrigin),
             });
         }
         #endregion
@@ -374,7 +374,7 @@ namespace Kinovea.ScreenManager
                 MeasureLabelType.None,
                 MeasureLabelType.Name,
                 MeasureLabelType.Position,
-                MeasureLabelType.Distance
+                MeasureLabelType.DistanceToOrigin
             };
 
             MeasureLabelType defaultMeasureLabelType = MeasureLabelType.Position;
@@ -495,7 +495,7 @@ namespace Kinovea.ScreenManager
                 case MeasureLabelType.None: return ScreenManagerLang.mnuMeasure_Label_None;
                 case MeasureLabelType.Name: return ScreenManagerLang.mnuMeasure_Name;
                 case MeasureLabelType.Position: return ScreenManagerLang.dlgConfigureTrajectory_ExtraData_Position;
-                case MeasureLabelType.Distance: return ScreenManagerLang.dlgConfigureTrajectory_ExtraData_DistanceToOrigin;
+                case MeasureLabelType.DistanceToOrigin: return ScreenManagerLang.dlgConfigureTrajectory_ExtraData_DistanceToOrigin;
             }
 
             return "";
@@ -512,7 +512,7 @@ namespace Kinovea.ScreenManager
                     displayText = name;
                     break;
 
-                case MeasureLabelType.Distance:
+                case MeasureLabelType.DistanceToOrigin:
                     PointF o = CalibrationHelper.GetOrigin();
                     displayText = CalibrationHelper.GetLengthText(o, points["0"], true);
                     break;

@@ -54,7 +54,6 @@ namespace Kinovea.ScreenManager
 
             tsc.InitializeKinematicComponents(new List<Kinematics>(){
                 Kinematics.AngularPosition,
-                Kinematics.AngularDisplacement,
                 Kinematics.TotalAngularDisplacement,
                 Kinematics.AngularVelocity,
                 Kinematics.TangentialVelocity,
@@ -124,14 +123,11 @@ namespace Kinovea.ScreenManager
                 
                 if (i == 0)
                 {
-                    tsc[Kinematics.AngularDisplacement][i] = 0;
                     tsc[Kinematics.TotalAngularDisplacement][i] = 0;
                 }
                 else
                 {
                     float totalDisplacementAngle = angle - positions[0];
-                    float displacementAngle = angle - positions[i-1];
-                    tsc[Kinematics.AngularDisplacement][i] = calibrationHelper.ConvertAngle(displacementAngle);
                     tsc[Kinematics.TotalAngularDisplacement][i] = calibrationHelper.ConvertAngle(totalDisplacementAngle);
                 }
             }

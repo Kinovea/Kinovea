@@ -452,14 +452,18 @@ namespace Kinovea.ScreenManager
                 CreateMeasureLabelTypeMenu(MeasureLabelType.RelativeTime),
                 new ToolStripSeparator(),
                 CreateMeasureLabelTypeMenu(MeasureLabelType.Position),
-                CreateMeasureLabelTypeMenu(MeasureLabelType.TravelDistance),
+                CreateMeasureLabelTypeMenu(MeasureLabelType.DistanceToOrigin),
+                new ToolStripSeparator(),
                 CreateMeasureLabelTypeMenu(MeasureLabelType.DisplacementMagnitude),
                 CreateMeasureLabelTypeMenu(MeasureLabelType.DisplacementX),
                 CreateMeasureLabelTypeMenu(MeasureLabelType.DisplacementY),
                 new ToolStripSeparator(),
+                CreateMeasureLabelTypeMenu(MeasureLabelType.TravelDistance),
+                new ToolStripSeparator(),
                 CreateMeasureLabelTypeMenu(MeasureLabelType.Speed),
                 CreateMeasureLabelTypeMenu(MeasureLabelType.HorizontalVelocity),
                 CreateMeasureLabelTypeMenu(MeasureLabelType.VerticalVelocity),
+                new ToolStripSeparator(),
                 CreateMeasureLabelTypeMenu(MeasureLabelType.Acceleration),
                 CreateMeasureLabelTypeMenu(MeasureLabelType.HorizontalAcceleration),
                 CreateMeasureLabelTypeMenu(MeasureLabelType.VerticalAcceleration),
@@ -969,12 +973,13 @@ namespace Kinovea.ScreenManager
                 case MeasureLabelType.RelativeTime: return ScreenManagerLang.mnuMeasure_Stopwatch;
 
                 case MeasureLabelType.Position: return ScreenManagerLang.dlgConfigureTrajectory_ExtraData_Position;
-
-                case MeasureLabelType.TravelDistance: return ScreenManagerLang.ExtraData_Length;
+                case MeasureLabelType.DistanceToOrigin: return ScreenManagerLang.dlgConfigureTrajectory_ExtraData_DistanceToOrigin;
 
                 case MeasureLabelType.DisplacementMagnitude: return "Displacement (magnitude)";
                 case MeasureLabelType.DisplacementX: return "Displacement (horizontal)";
                 case MeasureLabelType.DisplacementY: return "Displacement (vertical)";
+
+                case MeasureLabelType.TravelDistance: return "Travel distance";
 
                 case MeasureLabelType.Speed: return ScreenManagerLang.dlgConfigureTrajectory_ExtraData_Speed;
                 case MeasureLabelType.HorizontalVelocity: return ScreenManagerLang.dlgConfigureTrajectory_ExtraData_HorizontalVelocity;
@@ -1057,9 +1062,8 @@ namespace Kinovea.ScreenManager
                     double y = timeSeriesCollection[Kinematics.YRaw][index];
                     displayText = string.Format(culture, "{0:0.00} ; {1:0.00} {2}", x, y, helper.GetLengthAbbreviation());
                     break;
-
-                case MeasureLabelType.TravelDistance:
-                    displayText = GetKinematicsDisplayText(Kinematics.TravelDistance, index, helper.GetLengthAbbreviation());
+                case MeasureLabelType.DistanceToOrigin:
+                    displayText = GetKinematicsDisplayText(Kinematics.DistanceToOrigin, index, helper.GetLengthAbbreviation());
                     break;
                 case MeasureLabelType.DisplacementMagnitude:
                     displayText = GetKinematicsDisplayText(Kinematics.DisplacementMagnitude, index, helper.GetLengthAbbreviation());
@@ -1069,6 +1073,9 @@ namespace Kinovea.ScreenManager
                     break;
                 case MeasureLabelType.DisplacementY:
                     displayText = GetKinematicsDisplayText(Kinematics.DisplacementVertical, index, helper.GetLengthAbbreviation());
+                    break;
+                case MeasureLabelType.TravelDistance:
+                    displayText = GetKinematicsDisplayText(Kinematics.TravelDistance, index, helper.GetLengthAbbreviation());
                     break;
                 default:
                     break;

@@ -10,18 +10,25 @@ namespace Kinovea.ScreenManager
         /// </summary>
         public static void PopulateLinearKinematicsChannels(ComboBox cmb)
         {
+            // To origin
             AddKinematicsChannel(cmb, Kinematics.X, ScreenManagerLang.dlgConfigureTrajectory_ExtraData_HorizontalPosition);
             AddKinematicsChannel(cmb, Kinematics.Y, ScreenManagerLang.dlgConfigureTrajectory_ExtraData_VerticalPosition);
+            AddKinematicsChannel(cmb, Kinematics.DistanceToOrigin, ScreenManagerLang.dlgConfigureTrajectory_ExtraData_DistanceToOrigin);
 
-            AddKinematicsChannel(cmb, Kinematics.TravelDistance, ScreenManagerLang.dlgConfigureTrajectory_ExtraData_TotalDistance);
+            // To initial point
             AddKinematicsChannel(cmb, Kinematics.DisplacementMagnitude, "Displacement (magnitude)");
             AddKinematicsChannel(cmb, Kinematics.DisplacementHorizontal, "Displacement (horizontal)");
             AddKinematicsChannel(cmb, Kinematics.DisplacementVertical, "Displacement (vertical)");
+            
+            // Cumulative travel
+            AddKinematicsChannel(cmb, Kinematics.TravelDistance, "Travel distance");
 
+            // Speed
             AddKinematicsChannel(cmb, Kinematics.LinearSpeed, ScreenManagerLang.dlgConfigureTrajectory_ExtraData_Speed);
             AddKinematicsChannel(cmb, Kinematics.LinearHorizontalVelocity, ScreenManagerLang.dlgConfigureTrajectory_ExtraData_HorizontalVelocity);
             AddKinematicsChannel(cmb, Kinematics.LinearVerticalVelocity, ScreenManagerLang.dlgConfigureTrajectory_ExtraData_VerticalVelocity);
 
+            // Acceleration
             AddKinematicsChannel(cmb, Kinematics.LinearAcceleration, ScreenManagerLang.dlgConfigureTrajectory_ExtraData_Acceleration);
             AddKinematicsChannel(cmb, Kinematics.LinearHorizontalAcceleration, ScreenManagerLang.dlgConfigureTrajectory_ExtraData_HorizontalAcceleration);
             AddKinematicsChannel(cmb, Kinematics.LinearVerticalAcceleration, ScreenManagerLang.dlgConfigureTrajectory_ExtraData_VerticalAcceleration);
@@ -71,10 +78,11 @@ namespace Kinovea.ScreenManager
             {
                 case Kinematics.X:
                 case Kinematics.Y:
-                case Kinematics.TravelDistance:
+                case Kinematics.DistanceToOrigin:
                 case Kinematics.DisplacementMagnitude:
                 case Kinematics.DisplacementHorizontal:
                 case Kinematics.DisplacementVertical:
+                case Kinematics.TravelDistance:
                     // d
                     return metadata.CalibrationHelper.GetLengthAbbreviation();
 

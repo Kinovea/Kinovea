@@ -53,11 +53,11 @@ namespace Kinovea.Services
         /// <summary>
         /// Distance to the coordinate system origin.
         /// </summary>
-        Distance,
+        DistanceToOrigin,
 
         /// <summary>
         /// Travel distance between the reference point of the drawing and the current point.
-        /// Sum of the length of each segment.
+        /// For a line that's just the lengeth, for a trajectory, the sum of the lengths of the segments.
         /// </summary>
         TravelDistance,
 
@@ -65,13 +65,13 @@ namespace Kinovea.Services
         /// Cumulative horizontal travel.
         /// Sum of the absolute value of the horizontal component of each segment.
         /// </summary>
-        HorizontalTravel,
+        TravelDistanceX,
 
         /// <summary>
         /// Cumulative vertical travel.
         /// Sum of the absolute value of the vertical component of each segment).
         /// </summary>
-        VerticalTravel,
+        TravelDistanceY,
 
         /// <summary>
         /// Angle between a line and the horizontal axis of the coordinate system.
