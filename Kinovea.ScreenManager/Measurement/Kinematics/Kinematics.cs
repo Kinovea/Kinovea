@@ -7,31 +7,34 @@ namespace Kinovea.ScreenManager
 {
     public enum Kinematics
     {
-        X,
-        Y,
-        XRaw,
-        YRaw,
+        X,                              // Calibrated horizontal position, optionally filtered.
+        Y,                              // Calibrated vertical position, optionally filtered.
+        XRaw,                           // Calibrated horizontal position before filtering.
+        YRaw,                           // Calibrated vertical position before filtering.
 
-        LinearDistance,                 // Total distance covered since starting point of trajectory.
-        LinearHorizontalDisplacement,   // Total displacement with regards to starting point of trajectory. The x coordinate but in the system of the trajectory.
-        LinearVerticalDisplacement,     // Displacement with regards to starting point of trajectory. The y coordinate but in the system of the trajectory.
-        LinearSpeed,
-        LinearHorizontalVelocity,
-        LinearVerticalVelocity,
-        LinearAcceleration,             // Instantaneous acceleration in the direction of the velocity vector.
-        LinearHorizontalAcceleration,
-        LinearVerticalAcceleration,
+        LinearDistance,                 // Cumulative distance traveled along the trajectory.
+        LinearHorizontalDisplacement,   // Signed horizontal displacement from the first trajectory point.
+        LinearVerticalDisplacement,     // Signed vertical displacement from the first trajectory point.
 
-        AngularPosition,                // Absolute or relative value of the angle at this time.
-        AngularDisplacement,            // Displacement with regards to previous point of measure.
-        TotalAngularDisplacement,       // Total displacement with regards to first point of measure.
-        
-        AngularVelocity,                
-        TangentialVelocity,
+        LinearSpeed,                    // Magnitude of velocity estimated from neighboring trajectory points.
+        LinearHorizontalVelocity,       // Signed horizontal component of velocity.
+        LinearVerticalVelocity,         // Signed vertical component of velocity.
 
-        AngularAcceleration,
-        TangentialAcceleration,
-        CentripetalAcceleration,
-        ResultantLinearAcceleration
+        LinearAcceleration,             // Rate of change of speed (signed tangential acceleration).
+        LinearHorizontalAcceleration,   // Rate of change of horizontal velocity.
+        LinearVerticalAcceleration,     // Rate of change of vertical velocity.
+
+        AngularPosition,                // Measured angle according to the angle measurement options.
+        AngularDisplacement,            // Signed change in angle from the previous sample.
+        TotalAngularDisplacement,       // Signed change in angle from the first sample.
+
+        AngularVelocity,                // Rate of change of angular position.
+        TangentialVelocity,             // Tangential velocity at the measured radius (r × angular velocity).
+
+        AngularAcceleration,            // Rate of change of angular velocity.
+        TangentialAcceleration,         // Tangential acceleration at the measured radius (r × angular acceleration).
+        CentripetalAcceleration,        // Magnitude of centripetal acceleration (r × angular velocity²).
+        ResultantLinearAcceleration     // Magnitude of the combined tangential and centripetal accelerations.
     }
+
 }
