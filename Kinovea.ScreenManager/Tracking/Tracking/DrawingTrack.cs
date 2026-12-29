@@ -464,9 +464,10 @@ namespace Kinovea.ScreenManager
                 CreateMeasureLabelTypeMenu(MeasureLabelType.HorizontalVelocity),
                 CreateMeasureLabelTypeMenu(MeasureLabelType.VerticalVelocity),
                 new ToolStripSeparator(),
-                CreateMeasureLabelTypeMenu(MeasureLabelType.Acceleration),
-                CreateMeasureLabelTypeMenu(MeasureLabelType.HorizontalAcceleration),
-                CreateMeasureLabelTypeMenu(MeasureLabelType.VerticalAcceleration),
+                CreateMeasureLabelTypeMenu(MeasureLabelType.AccelerationMagnitude),
+                CreateMeasureLabelTypeMenu(MeasureLabelType.AccelerationHorizontal),
+                CreateMeasureLabelTypeMenu(MeasureLabelType.AccelerationVertical),
+                CreateMeasureLabelTypeMenu(MeasureLabelType.LinearTangentialAcceleration),
             });
 
             // Options
@@ -979,15 +980,15 @@ namespace Kinovea.ScreenManager
                 case MeasureLabelType.DisplacementX: return "Displacement (horizontal)";
                 case MeasureLabelType.DisplacementY: return "Displacement (vertical)";
 
-                case MeasureLabelType.TravelDistance: return "Travel distance";
+                case MeasureLabelType.TravelDistance: return "Distance traveled";
 
                 case MeasureLabelType.Speed: return ScreenManagerLang.dlgConfigureTrajectory_ExtraData_Speed;
                 case MeasureLabelType.HorizontalVelocity: return ScreenManagerLang.dlgConfigureTrajectory_ExtraData_HorizontalVelocity;
                 case MeasureLabelType.VerticalVelocity: return ScreenManagerLang.dlgConfigureTrajectory_ExtraData_VerticalVelocity;
 
-                case MeasureLabelType.Acceleration: return ScreenManagerLang.dlgConfigureTrajectory_ExtraData_Acceleration;
-                case MeasureLabelType.HorizontalAcceleration: return ScreenManagerLang.dlgConfigureTrajectory_ExtraData_HorizontalAcceleration;
-                case MeasureLabelType.VerticalAcceleration: return ScreenManagerLang.dlgConfigureTrajectory_ExtraData_VerticalAcceleration;
+                case MeasureLabelType.LinearTangentialAcceleration: return ScreenManagerLang.dlgConfigureTrajectory_ExtraData_Acceleration;
+                case MeasureLabelType.AccelerationHorizontal: return ScreenManagerLang.dlgConfigureTrajectory_ExtraData_HorizontalAcceleration;
+                case MeasureLabelType.AccelerationVertical: return ScreenManagerLang.dlgConfigureTrajectory_ExtraData_VerticalAcceleration;
             }
 
             return "";
@@ -1022,9 +1023,9 @@ namespace Kinovea.ScreenManager
                 case MeasureLabelType.Speed:
                 case MeasureLabelType.HorizontalVelocity:
                 case MeasureLabelType.VerticalVelocity:
-                case MeasureLabelType.Acceleration:
-                case MeasureLabelType.HorizontalAcceleration:
-                case MeasureLabelType.VerticalAcceleration:
+                case MeasureLabelType.LinearTangentialAcceleration:
+                case MeasureLabelType.AccelerationHorizontal:
+                case MeasureLabelType.AccelerationVertical:
                     displayText = GetMeasureLabelSpeedAcceleration(measureLabelType, index);
                     break;
 
@@ -1096,19 +1097,22 @@ namespace Kinovea.ScreenManager
                     displayText = GetKinematicsDisplayText(Kinematics.LinearSpeed, index, helper.GetSpeedAbbreviation());
                     break;
                 case MeasureLabelType.HorizontalVelocity:
-                    displayText = GetKinematicsDisplayText(Kinematics.LinearHorizontalVelocity, index, helper.GetSpeedAbbreviation());
+                    displayText = GetKinematicsDisplayText(Kinematics.LinearVelocityHorizontal, index, helper.GetSpeedAbbreviation());
                     break;
                 case MeasureLabelType.VerticalVelocity:
-                    displayText = GetKinematicsDisplayText(Kinematics.LinearVerticalVelocity, index, helper.GetSpeedAbbreviation());
+                    displayText = GetKinematicsDisplayText(Kinematics.LinearVelocityVertical, index, helper.GetSpeedAbbreviation());
                     break;
-                case MeasureLabelType.Acceleration:
-                    displayText = GetKinematicsDisplayText(Kinematics.LinearAcceleration, index, helper.GetAccelerationAbbreviation());
+                case MeasureLabelType.AccelerationMagnitude:
+                    displayText = GetKinematicsDisplayText(Kinematics.LinearAccelerationMagnitude, index, helper.GetAccelerationAbbreviation());
                     break;
-                case MeasureLabelType.HorizontalAcceleration:
-                    displayText = GetKinematicsDisplayText(Kinematics.LinearHorizontalAcceleration, index, helper.GetAccelerationAbbreviation());
+                case MeasureLabelType.AccelerationHorizontal:
+                    displayText = GetKinematicsDisplayText(Kinematics.LinearAccelerationHorizontal, index, helper.GetAccelerationAbbreviation());
                     break;
-                case MeasureLabelType.VerticalAcceleration:
-                    displayText = GetKinematicsDisplayText(Kinematics.LinearVerticalAcceleration, index, helper.GetAccelerationAbbreviation());
+                case MeasureLabelType.AccelerationVertical:
+                    displayText = GetKinematicsDisplayText(Kinematics.LinearAccelerationVertical, index, helper.GetAccelerationAbbreviation());
+                    break;
+                case MeasureLabelType.LinearTangentialAcceleration:
+                    displayText = GetKinematicsDisplayText(Kinematics.LinearTangentialAcceleration, index, helper.GetAccelerationAbbreviation());
                     break;
             }
 

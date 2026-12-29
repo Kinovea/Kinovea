@@ -33,11 +33,19 @@ namespace Kinovea.ScreenManager
             X=_x;
             Y=_y;
         }
+
+        /// <summary>
+        /// Vector going from point a to point b.
+        /// </summary>
         public Vector(Point a, Point b)
         {
              X = b.X - a.X;
              Y = b.Y - a.Y;
         }
+
+        /// <summary>
+        /// Vector going from point a to point b.
+        /// </summary>
         public Vector(PointF a, PointF b)
         {
              X = b.X - a.X;

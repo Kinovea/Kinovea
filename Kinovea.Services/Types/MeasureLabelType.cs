@@ -104,19 +104,24 @@ namespace Kinovea.Services
         VerticalVelocity,
 
         /// <summary>
-        /// Instantaneous acceleration, based on the speed at the previous and next points. 
+        /// Magnitude of the acceleration vector.
         /// </summary>
-        Acceleration,
+        AccelerationMagnitude,
 
         /// <summary>
         /// The horizontal component of the acceleration vector.
         /// </summary>
-        HorizontalAcceleration,
+        AccelerationHorizontal,
 
         /// <summary>
         /// The vertical component of the acceleration vector.
         /// </summary>
-        VerticalAcceleration,
+        AccelerationVertical,
+
+        /// <summary>
+        /// Acceleration in the direction of motion.
+        /// </summary>
+        LinearTangentialAcceleration,
 
         //-------------------------------
         // Circle based measures

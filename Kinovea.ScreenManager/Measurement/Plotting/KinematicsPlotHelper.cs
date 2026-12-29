@@ -21,17 +21,18 @@ namespace Kinovea.ScreenManager
             AddKinematicsChannel(cmb, Kinematics.DisplacementVertical, "Displacement (vertical)");
             
             // Cumulative travel
-            AddKinematicsChannel(cmb, Kinematics.TravelDistance, "Travel distance");
+            AddKinematicsChannel(cmb, Kinematics.TravelDistance, "Distance traveled");
 
             // Speed
             AddKinematicsChannel(cmb, Kinematics.LinearSpeed, ScreenManagerLang.dlgConfigureTrajectory_ExtraData_Speed);
-            AddKinematicsChannel(cmb, Kinematics.LinearHorizontalVelocity, ScreenManagerLang.dlgConfigureTrajectory_ExtraData_HorizontalVelocity);
-            AddKinematicsChannel(cmb, Kinematics.LinearVerticalVelocity, ScreenManagerLang.dlgConfigureTrajectory_ExtraData_VerticalVelocity);
+            AddKinematicsChannel(cmb, Kinematics.LinearVelocityHorizontal, ScreenManagerLang.dlgConfigureTrajectory_ExtraData_HorizontalVelocity);
+            AddKinematicsChannel(cmb, Kinematics.LinearVelocityVertical, ScreenManagerLang.dlgConfigureTrajectory_ExtraData_VerticalVelocity);
 
             // Acceleration
-            AddKinematicsChannel(cmb, Kinematics.LinearAcceleration, ScreenManagerLang.dlgConfigureTrajectory_ExtraData_Acceleration);
-            AddKinematicsChannel(cmb, Kinematics.LinearHorizontalAcceleration, ScreenManagerLang.dlgConfigureTrajectory_ExtraData_HorizontalAcceleration);
-            AddKinematicsChannel(cmb, Kinematics.LinearVerticalAcceleration, ScreenManagerLang.dlgConfigureTrajectory_ExtraData_VerticalAcceleration);
+            AddKinematicsChannel(cmb, Kinematics.LinearAccelerationMagnitude, "Acceleration (magnitude)");
+            AddKinematicsChannel(cmb, Kinematics.LinearAccelerationHorizontal, "Acceleration (horizontal)");
+            AddKinematicsChannel(cmb, Kinematics.LinearAccelerationVertical, "Acceleration (vertical)");
+            AddKinematicsChannel(cmb, Kinematics.LinearTangentialAcceleration, "Tangential acceleration");
         }
 
         /// <summary>
@@ -87,15 +88,16 @@ namespace Kinovea.ScreenManager
                     return metadata.CalibrationHelper.GetLengthAbbreviation();
 
                 case Kinematics.LinearSpeed:
-                case Kinematics.LinearHorizontalVelocity:
-                case Kinematics.LinearVerticalVelocity:
+                case Kinematics.LinearVelocityHorizontal:
+                case Kinematics.LinearVelocityVertical:
                 case Kinematics.TangentialVelocity:
                     // v
                     return metadata.CalibrationHelper.GetSpeedAbbreviation();
-                
-                case Kinematics.LinearAcceleration:
-                case Kinematics.LinearHorizontalAcceleration:
-                case Kinematics.LinearVerticalAcceleration:
+
+                case Kinematics.LinearAccelerationMagnitude:
+                case Kinematics.LinearAccelerationHorizontal:
+                case Kinematics.LinearAccelerationVertical:
+                case Kinematics.LinearTangentialAcceleration:
                 case Kinematics.TangentialAcceleration:
                 case Kinematics.CentripetalAcceleration:
                 case Kinematics.ResultantLinearAcceleration:

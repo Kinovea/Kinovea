@@ -24,13 +24,14 @@ namespace Kinovea.ScreenManager
         
         // Direction vector
         LinearSpeed,                    // Magnitude of velocity estimated from neighboring trajectory points.
-        LinearHorizontalVelocity,       // Signed horizontal component of velocity.
-        LinearVerticalVelocity,         // Signed vertical component of velocity.
+        LinearVelocityHorizontal,       // Signed horizontal component of velocity.
+        LinearVelocityVertical,         // Signed vertical component of velocity.
 
         // Acceleration vector
-        LinearAcceleration,             // Rate of change of speed (signed tangential acceleration).
-        LinearHorizontalAcceleration,   // Rate of change of horizontal velocity.
-        LinearVerticalAcceleration,     // Rate of change of vertical velocity.
+        LinearAccelerationMagnitude,    // Magnitude of acceleration.
+        LinearAccelerationHorizontal,   // Rate of change of horizontal velocity.
+        LinearAccelerationVertical,     // Rate of change of vertical velocity.
+        LinearTangentialAcceleration,   // Rate of change of speed (signed tangential acceleration).
 
         // Angular kinematics
         AngularPosition,                // Measured angle according to the angle measurement options.

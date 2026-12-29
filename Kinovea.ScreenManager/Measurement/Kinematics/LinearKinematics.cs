@@ -65,12 +65,13 @@ namespace Kinovea.ScreenManager
                 Kinematics.TravelDistance,
 
                 Kinematics.LinearSpeed,
-                Kinematics.LinearHorizontalVelocity,
-                Kinematics.LinearVerticalVelocity,
+                Kinematics.LinearVelocityHorizontal,
+                Kinematics.LinearVelocityVertical,
 
-                Kinematics.LinearAcceleration,
-                Kinematics.LinearHorizontalAcceleration,
-                Kinematics.LinearVerticalAcceleration,
+                Kinematics.LinearAccelerationMagnitude,
+                Kinematics.LinearAccelerationHorizontal,
+                Kinematics.LinearAccelerationVertical,
+                Kinematics.LinearTangentialAcceleration,
             });
 
             ComputeDistances(tsc, getCoord);
@@ -122,8 +123,8 @@ namespace Kinovea.ScreenManager
                 float t = calibrationHelper.GetTime(2);
 
                 tsc[Kinematics.LinearSpeed][i] = (double)calibrationHelper.ConvertSpeed(GetSpeed(a, b, t, Component.Magnitude));
-                tsc[Kinematics.LinearHorizontalVelocity][i] = (double)calibrationHelper.ConvertSpeed(GetSpeed(a, b, t, Component.Horizontal));
-                tsc[Kinematics.LinearVerticalVelocity][i] = (double)calibrationHelper.ConvertSpeed(GetSpeed(a, b, t, Component.Vertical));
+                tsc[Kinematics.LinearVelocityHorizontal][i] = (double)calibrationHelper.ConvertSpeed(GetSpeed(a, b, t, Component.Horizontal));
+                tsc[Kinematics.LinearVelocityVertical][i] = (double)calibrationHelper.ConvertSpeed(GetSpeed(a, b, t, Component.Vertical));
             }
 
             PadVelocities(tsc);
@@ -137,14 +138,14 @@ namespace Kinovea.ScreenManager
             double constantVelocitySpan = 40;
             MovingAverage filter = new MovingAverage();
             double[] averagedVelocity = filter.FilterSamples(tsc[Kinematics.LinearSpeed], calibrationHelper.CaptureFramesPerSecond, constantVelocitySpan, 1);
-            double[] averagedHorizontalVelocity = filter.FilterSamples(tsc[Kinematics.LinearHorizontalVelocity], calibrationHelper.CaptureFramesPerSecond, constantVelocitySpan, 1);
-            double[] averagedVerticalVelocity = filter.FilterSamples(tsc[Kinematics.LinearVerticalVelocity], calibrationHelper.CaptureFramesPerSecond, constantVelocitySpan, 1);
+            double[] averagedHorizontalVelocity = filter.FilterSamples(tsc[Kinematics.LinearVelocityHorizontal], calibrationHelper.CaptureFramesPerSecond, constantVelocitySpan, 1);
+            double[] averagedVerticalVelocity = filter.FilterSamples(tsc[Kinematics.LinearVelocityVertical], calibrationHelper.CaptureFramesPerSecond, constantVelocitySpan, 1);
 
             for (int i = 0; i < tsc.Length; i++)
             {
                 tsc[Kinematics.LinearSpeed][i] = averagedVelocity[i];
-                tsc[Kinematics.LinearHorizontalVelocity][i] = averagedHorizontalVelocity[i];
-                tsc[Kinematics.LinearVerticalVelocity][i] = averagedVerticalVelocity[i];
+                tsc[Kinematics.LinearVelocityHorizontal][i] = averagedHorizontalVelocity[i];
+                tsc[Kinematics.LinearVelocityVertical][i] = averagedVerticalVelocity[i];
             }
         }
 
@@ -153,6 +154,7 @@ namespace Kinovea.ScreenManager
             if (tsc.Length <= 4)
             {
                 PadAccelerations(tsc);
+                ComputeAccelerationMagnitude(tsc);
                 return;
             }
 
@@ -161,41 +163,63 @@ namespace Kinovea.ScreenManager
             {
                 float t = calibrationHelper.GetTime(2);
 
-                double acceleration = (tsc[Kinematics.LinearSpeed][i + 1] - tsc[Kinematics.LinearSpeed][i - 1]) / t;
-                tsc[Kinematics.LinearAcceleration][i] = calibrationHelper.ConvertAccelerationFromVelocity((float)acceleration);
+                double horizontalAcceleration = (tsc[Kinematics.LinearVelocityHorizontal][i + 1] - tsc[Kinematics.LinearVelocityHorizontal][i - 1]) / t;
+                tsc[Kinematics.LinearAccelerationHorizontal][i] = calibrationHelper.ConvertAccelerationFromVelocity((float)horizontalAcceleration);
 
-                double horizontalAcceleration = (tsc[Kinematics.LinearHorizontalVelocity][i + 1] - tsc[Kinematics.LinearHorizontalVelocity][i - 1]) / t;
-                tsc[Kinematics.LinearHorizontalAcceleration][i] = calibrationHelper.ConvertAccelerationFromVelocity((float)horizontalAcceleration);
-
-                double verticalAcceleration = (tsc[Kinematics.LinearVerticalVelocity][i + 1] - tsc[Kinematics.LinearVerticalVelocity][i - 1]) / t;
-                tsc[Kinematics.LinearVerticalAcceleration][i] = calibrationHelper.ConvertAccelerationFromVelocity((float)verticalAcceleration);
+                double verticalAcceleration = (tsc[Kinematics.LinearVelocityVertical][i + 1] - tsc[Kinematics.LinearVelocityVertical][i - 1]) / t;
+                tsc[Kinematics.LinearAccelerationVertical][i] = calibrationHelper.ConvertAccelerationFromVelocity((float)verticalAcceleration);
+                
+                // Rate of change of speed.
+                double tangentialAcceleration = (tsc[Kinematics.LinearSpeed][i + 1] - tsc[Kinematics.LinearSpeed][i - 1]) / t;
+                tsc[Kinematics.LinearTangentialAcceleration][i] = calibrationHelper.ConvertAccelerationFromVelocity((float)tangentialAcceleration);
             }
 
             PadAccelerations(tsc);
 
-            if (!PreferencesManager.PlayerPreferences.EnableHighSpeedDerivativesSmoothing)
-                return;
+            if (PreferencesManager.PlayerPreferences.EnableHighSpeedDerivativesSmoothing)
+            {
+                // Second pass: extra smoothing derivatives.
+                // This is only applied for high speed videos where the digitization is very noisy 
+                // due to the combination of increased time resolution and decreased spatial resolution.
+                double constantAccelerationSpan = 50;
+                MovingAverage filter = new MovingAverage();
             
-            // Second pass: extra smoothing derivatives.
-            // This is only applied for high speed videos where the digitization is very noisy 
-            // due to the combination of increased time resolution and decreased spatial resolution.
-            double constantAccelerationSpan = 50;
-            MovingAverage filter = new MovingAverage();
-            
-            double[] averagedAcceleration = filter.FilterSamples(tsc[Kinematics.LinearAcceleration], calibrationHelper.CaptureFramesPerSecond, constantAccelerationSpan, 2);
-            double[] averagedHorizontalAcceleration = filter.FilterSamples(tsc[Kinematics.LinearHorizontalAcceleration], calibrationHelper.CaptureFramesPerSecond, constantAccelerationSpan, 2);
-            double[] averagedVerticalAcceleration = filter.FilterSamples(tsc[Kinematics.LinearVerticalAcceleration], calibrationHelper.CaptureFramesPerSecond, constantAccelerationSpan, 2);
+                double[] averagedHorizontalAcceleration = filter.FilterSamples(tsc[Kinematics.LinearAccelerationHorizontal], calibrationHelper.CaptureFramesPerSecond, constantAccelerationSpan, 2);
+                double[] averagedVerticalAcceleration = filter.FilterSamples(tsc[Kinematics.LinearAccelerationVertical], calibrationHelper.CaptureFramesPerSecond, constantAccelerationSpan, 2);
+                double[] AveragedTangentialAcceleration = filter.FilterSamples(tsc[Kinematics.LinearTangentialAcceleration], calibrationHelper.CaptureFramesPerSecond, constantAccelerationSpan, 2);
+
+                for (int i = 0; i < tsc.Length; i++)
+                {
+                    tsc[Kinematics.LinearAccelerationHorizontal][i] = averagedHorizontalAcceleration[i];
+                    tsc[Kinematics.LinearAccelerationVertical][i] = averagedVerticalAcceleration[i];
+                    tsc[Kinematics.LinearTangentialAcceleration][i] = AveragedTangentialAcceleration[i];
+                }
+            }
+
+            ComputeAccelerationMagnitude(tsc);
+        }
+
+        private void ComputeAccelerationMagnitude(TimeSeriesCollection tsc)
+        {
+            double[] ax = tsc[Kinematics.LinearAccelerationHorizontal];
+            double[] ay = tsc[Kinematics.LinearAccelerationVertical];
+            double[] magnitude = tsc[Kinematics.LinearAccelerationMagnitude];
 
             for (int i = 0; i < tsc.Length; i++)
             {
-                tsc[Kinematics.LinearAcceleration][i] = averagedAcceleration[i];
-                tsc[Kinematics.LinearHorizontalAcceleration][i] = averagedHorizontalAcceleration[i];
-                tsc[Kinematics.LinearVerticalAcceleration][i] = averagedVerticalAcceleration[i];
+                if (double.IsNaN(ax[i]) || double.IsInfinity(ax[i]) ||
+                    double.IsNaN(ay[i]) || double.IsInfinity(ay[i]))
+                {
+                    magnitude[i] = double.NaN;
+                    continue;
+                }
+
+                magnitude[i] = Math.Sqrt(ax[i] * ax[i] + ay[i] * ay[i]);
             }
         }
 
         #region Low level
-        
+
         private float GetDistance(PointF a, PointF b, Component component)
         {
             float d = 0;
@@ -242,16 +266,16 @@ namespace Kinovea.ScreenManager
         private void PadVelocities(TimeSeriesCollection tsc)
         {
             TimeSeriesPadder.Pad(tsc[Kinematics.LinearSpeed], 1);
-            TimeSeriesPadder.Pad(tsc[Kinematics.LinearHorizontalVelocity], 1);
-            TimeSeriesPadder.Pad(tsc[Kinematics.LinearVerticalVelocity], 1);
+            TimeSeriesPadder.Pad(tsc[Kinematics.LinearVelocityHorizontal], 1);
+            TimeSeriesPadder.Pad(tsc[Kinematics.LinearVelocityVertical], 1);
             return;
         }
 
         private void PadAccelerations(TimeSeriesCollection tsc)
         {
-            TimeSeriesPadder.Pad(tsc[Kinematics.LinearAcceleration], 2);
-            TimeSeriesPadder.Pad(tsc[Kinematics.LinearHorizontalAcceleration], 2);
-            TimeSeriesPadder.Pad(tsc[Kinematics.LinearVerticalAcceleration], 2);
+            TimeSeriesPadder.Pad(tsc[Kinematics.LinearAccelerationHorizontal], 2);
+            TimeSeriesPadder.Pad(tsc[Kinematics.LinearAccelerationVertical], 2);
+            TimeSeriesPadder.Pad(tsc[Kinematics.LinearTangentialAcceleration], 2);
             return;
         }
 
