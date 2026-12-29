@@ -123,18 +123,19 @@ namespace Kinovea.ScreenManager
             mnuExportDataCopy.Text = ScreenManagerLang.mnuCopyToClipboard;
             mnuExportDataSave.Text = ScreenManagerLang.DataAnalysis_SaveToFile;
 
-            if (metadata == null || plotView.Model == null)
+            if (metadata == null)
                 return;
 
-            if (xAxis == null)
+            // Recreate the channel descriptors with the translated labels,
+            // preserving the currently selected channel.
+            PopulateKinematicsChannels();
+
+            // Rebuild the plot to update the axis titles, statistics labels,
+            // and the hint text if there is no data.
+            if (plotView.Model != null)
             {
-                // The hint is the only text of the empty plot.
-                RebuildPlot(false);
-                return;
+                RebuildPlot(true);
             }
-
-            xAxis.Title = ScreenManagerLang.DataAnalysis_TimeAxisSeconds;
-            plotView.InvalidatePlot(false);
         }
 
         /// <summary>
@@ -740,7 +741,6 @@ namespace Kinovea.ScreenManager
         private PlotModel CreateHintPlot(string text)
         {
             PlotModel model = new PlotModel();
-            model.PlotAreaBorderColor = OxyColors.Transparent;
             model.Axes.Add(CreateHiddenAxis(AxisPosition.Bottom));
             model.Axes.Add(CreateHiddenAxis(AxisPosition.Left));
 
@@ -754,6 +754,7 @@ namespace Kinovea.ScreenManager
             model.Annotations.Add(hint);
 
             ApplyPlotTheme(model, chkDarkMode.Checked);
+            model.PlotAreaBorderColor = OxyColors.Transparent;
             return model;
         }
 

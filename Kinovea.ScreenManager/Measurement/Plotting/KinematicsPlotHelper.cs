@@ -1,11 +1,5 @@
-﻿using DocumentFormat.OpenXml.Spreadsheet;
+﻿using System.Windows.Forms;
 using Kinovea.ScreenManager.Languages;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using System.Windows.Forms;
 
 namespace Kinovea.ScreenManager
 {
