@@ -51,6 +51,19 @@ namespace Kinovea.Tests.Unit
             Assert.Equal(new[] { a, b, c, d }, placement.Add(d, 10));
         }
 
+        [Fact]
+        public void FractionalZoomDoesNotMakeCollinearClicksValid()
+        {
+            const float zoom = 1.5f;
+            var placement = new PlanePlacement();
+            placement.Add(new PointF(10 / zoom, 20 / zoom), 10);
+            placement.Add(new PointF(20 / zoom, 30 / zoom), 10);
+            placement.Add(new PointF(30 / zoom, 40 / zoom), 10);
+
+            Assert.Equal(2, placement.Corners.Count);
+            Assert.True(placement.CanAdd(new PointF(30 / zoom, 41 / zoom)));
+        }
+
         [Theory]
         [InlineData(0, 0)]   // Duplicate.
         [InlineData(10, 5)]  // Collinear.

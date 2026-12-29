@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Drawing;
 
@@ -67,7 +68,11 @@ namespace Kinovea.ScreenManager
 
         private static double Turn(PointF a, PointF b, PointF c)
         {
-            return ((double)b.X - a.X) * (c.Y - a.Y) - ((double)b.Y - a.Y) * (c.X - a.X);
+            // Untransform rounds image coordinates to float at fractional zoom.
+            double left = ((double)b.X - a.X) * ((double)c.Y - a.Y);
+            double right = ((double)b.Y - a.Y) * ((double)c.X - a.X);
+            double tolerance = 1e-6 * (Math.Abs(left) + Math.Abs(right));
+            return Math.Abs(left - right) <= tolerance ? 0 : left - right;
         }
     }
 }

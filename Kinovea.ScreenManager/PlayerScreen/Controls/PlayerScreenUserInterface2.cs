@@ -4921,13 +4921,16 @@ namespace Kinovea.ScreenManager
         private void DrawPlanePreview(Graphics canvas, IImageToViewportTransformer transform)
         {
             List<Point> points = transform.Transform(planePlacement.Corners);
-            Point cursor = transform.Transform(m_DescaledMouse);
-            Color color = planePlacement.CanAdd(m_DescaledMouse) ? Color.White : Color.Red;
-            using (Pen guide = new Pen(color, 2) { DashStyle = DashStyle.Dash })
+            Point cursor = viewport.PointToClient(Control.MousePosition);
+            if (viewport.ClientRectangle.Contains(cursor))
             {
-                canvas.DrawLine(guide, points[points.Count - 1], cursor);
-                if (points.Count == 3)
-                    canvas.DrawLine(guide, cursor, points[0]);
+                Color color = planePlacement.CanAdd(transform.Untransform(cursor)) ? Color.White : Color.Red;
+                using (Pen guide = new Pen(color, 2) { DashStyle = DashStyle.Dash })
+                {
+                    canvas.DrawLine(guide, points[points.Count - 1], cursor);
+                    if (points.Count == 3)
+                        canvas.DrawLine(guide, cursor, points[0]);
+                }
             }
 
             for (int i = 0; i < points.Count; i++)
