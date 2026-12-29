@@ -39,7 +39,7 @@ namespace Kinovea.ScreenManager
             plotHelper = new PlotHelper(plotView);
             Localize();
             PopulateDataSources();
-            PopulatePlotSpecifications();
+            PopulateKinematicsChannels();
             PopulateTimeModels();
 
             manualUpdate = true;
@@ -213,10 +213,15 @@ namespace Kinovea.ScreenManager
             }
         }
 
-        private void PopulatePlotSpecifications()
+        private void PopulateKinematicsChannels()
         {
             KinematicsPlotHelper.PopulateLinearKinematicsChannels(cmbChannels);
-            cmbChannels.SelectedIndex = 5;
+
+            var channelSpeed = cmbChannels.Items
+                .Cast<KinematicsChannelDescriptor>()
+                .FirstOrDefault(s => s.Channel == Kinematics.LinearSpeed);
+
+            cmbChannels.SelectedItem = channelSpeed;
         }
 
         private void PopulateTimeModels()

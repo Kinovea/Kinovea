@@ -453,8 +453,9 @@ namespace Kinovea.ScreenManager
                 new ToolStripSeparator(),
                 CreateMeasureLabelTypeMenu(MeasureLabelType.Position),
                 CreateMeasureLabelTypeMenu(MeasureLabelType.TravelDistance),
-                CreateMeasureLabelTypeMenu(MeasureLabelType.TotalHorizontalDisplacement),
-                CreateMeasureLabelTypeMenu(MeasureLabelType.TotalVerticalDisplacement),
+                CreateMeasureLabelTypeMenu(MeasureLabelType.DisplacementMagnitude),
+                CreateMeasureLabelTypeMenu(MeasureLabelType.DisplacementX),
+                CreateMeasureLabelTypeMenu(MeasureLabelType.DisplacementY),
                 new ToolStripSeparator(),
                 CreateMeasureLabelTypeMenu(MeasureLabelType.Speed),
                 CreateMeasureLabelTypeMenu(MeasureLabelType.HorizontalVelocity),
@@ -968,13 +969,17 @@ namespace Kinovea.ScreenManager
                 case MeasureLabelType.RelativeTime: return ScreenManagerLang.mnuMeasure_Stopwatch;
 
                 case MeasureLabelType.Position: return ScreenManagerLang.dlgConfigureTrajectory_ExtraData_Position;
+
                 case MeasureLabelType.TravelDistance: return ScreenManagerLang.ExtraData_Length;
-                case MeasureLabelType.TotalHorizontalDisplacement: return ScreenManagerLang.dlgConfigureTrajectory_ExtraData_TotalHorizontalDisplacement;
-                case MeasureLabelType.TotalVerticalDisplacement: return ScreenManagerLang.dlgConfigureTrajectory_ExtraData_TotalVerticalDisplacement;
+
+                case MeasureLabelType.DisplacementMagnitude: return "Displacement (magnitude)";
+                case MeasureLabelType.DisplacementX: return "Displacement (horizontal)";
+                case MeasureLabelType.DisplacementY: return "Displacement (vertical)";
 
                 case MeasureLabelType.Speed: return ScreenManagerLang.dlgConfigureTrajectory_ExtraData_Speed;
                 case MeasureLabelType.HorizontalVelocity: return ScreenManagerLang.dlgConfigureTrajectory_ExtraData_HorizontalVelocity;
                 case MeasureLabelType.VerticalVelocity: return ScreenManagerLang.dlgConfigureTrajectory_ExtraData_VerticalVelocity;
+
                 case MeasureLabelType.Acceleration: return ScreenManagerLang.dlgConfigureTrajectory_ExtraData_Acceleration;
                 case MeasureLabelType.HorizontalAcceleration: return ScreenManagerLang.dlgConfigureTrajectory_ExtraData_HorizontalAcceleration;
                 case MeasureLabelType.VerticalAcceleration: return ScreenManagerLang.dlgConfigureTrajectory_ExtraData_VerticalAcceleration;
@@ -1002,8 +1007,9 @@ namespace Kinovea.ScreenManager
 
                 case MeasureLabelType.Position:
                 case MeasureLabelType.TravelDistance:
-                case MeasureLabelType.TotalHorizontalDisplacement:
-                case MeasureLabelType.TotalVerticalDisplacement:
+                case MeasureLabelType.DisplacementMagnitude:
+                case MeasureLabelType.DisplacementX:
+                case MeasureLabelType.DisplacementY:
                     displayText = GetMeasureLabelPositionDistance(measureLabelType, index);
                     break;
 
@@ -1053,13 +1059,16 @@ namespace Kinovea.ScreenManager
                     break;
 
                 case MeasureLabelType.TravelDistance:
-                    displayText = GetKinematicsDisplayText(Kinematics.LinearDistance, index, helper.GetLengthAbbreviation());
+                    displayText = GetKinematicsDisplayText(Kinematics.TravelDistance, index, helper.GetLengthAbbreviation());
                     break;
-                case MeasureLabelType.TotalHorizontalDisplacement:
-                    displayText = GetKinematicsDisplayText(Kinematics.LinearHorizontalDisplacement, index, helper.GetLengthAbbreviation());
+                case MeasureLabelType.DisplacementMagnitude:
+                    displayText = GetKinematicsDisplayText(Kinematics.DisplacementMagnitude, index, helper.GetLengthAbbreviation());
                     break;
-                case MeasureLabelType.TotalVerticalDisplacement:
-                    displayText = GetKinematicsDisplayText(Kinematics.LinearVerticalDisplacement, index, helper.GetLengthAbbreviation());
+                case MeasureLabelType.DisplacementX:
+                    displayText = GetKinematicsDisplayText(Kinematics.DisplacementHorizontal, index, helper.GetLengthAbbreviation());
+                    break;
+                case MeasureLabelType.DisplacementY:
+                    displayText = GetKinematicsDisplayText(Kinematics.DisplacementVertical, index, helper.GetLengthAbbreviation());
                     break;
                 default:
                     break;

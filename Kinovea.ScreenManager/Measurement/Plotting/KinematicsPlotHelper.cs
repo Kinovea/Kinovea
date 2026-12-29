@@ -12,9 +12,11 @@ namespace Kinovea.ScreenManager
         {
             AddKinematicsChannel(cmb, Kinematics.X, ScreenManagerLang.dlgConfigureTrajectory_ExtraData_HorizontalPosition);
             AddKinematicsChannel(cmb, Kinematics.Y, ScreenManagerLang.dlgConfigureTrajectory_ExtraData_VerticalPosition);
-            AddKinematicsChannel(cmb, Kinematics.LinearDistance, ScreenManagerLang.dlgConfigureTrajectory_ExtraData_TotalDistance);
-            AddKinematicsChannel(cmb, Kinematics.LinearHorizontalDisplacement, ScreenManagerLang.dlgConfigureTrajectory_ExtraData_TotalHorizontalDisplacement);
-            AddKinematicsChannel(cmb, Kinematics.LinearVerticalDisplacement, ScreenManagerLang.dlgConfigureTrajectory_ExtraData_TotalVerticalDisplacement);
+
+            AddKinematicsChannel(cmb, Kinematics.TravelDistance, ScreenManagerLang.dlgConfigureTrajectory_ExtraData_TotalDistance);
+            AddKinematicsChannel(cmb, Kinematics.DisplacementMagnitude, "Displacement (magnitude)");
+            AddKinematicsChannel(cmb, Kinematics.DisplacementHorizontal, "Displacement (horizontal)");
+            AddKinematicsChannel(cmb, Kinematics.DisplacementVertical, "Displacement (vertical)");
 
             AddKinematicsChannel(cmb, Kinematics.LinearSpeed, ScreenManagerLang.dlgConfigureTrajectory_ExtraData_Speed);
             AddKinematicsChannel(cmb, Kinematics.LinearHorizontalVelocity, ScreenManagerLang.dlgConfigureTrajectory_ExtraData_HorizontalVelocity);
@@ -69,35 +71,42 @@ namespace Kinovea.ScreenManager
             {
                 case Kinematics.X:
                 case Kinematics.Y:
-                case Kinematics.LinearDistance:
-                case Kinematics.LinearHorizontalDisplacement:
-                case Kinematics.LinearVerticalDisplacement:
+                case Kinematics.TravelDistance:
+                case Kinematics.DisplacementMagnitude:
+                case Kinematics.DisplacementHorizontal:
+                case Kinematics.DisplacementVertical:
                     // d
                     return metadata.CalibrationHelper.GetLengthAbbreviation();
+
                 case Kinematics.LinearSpeed:
                 case Kinematics.LinearHorizontalVelocity:
                 case Kinematics.LinearVerticalVelocity:
                 case Kinematics.TangentialVelocity:
                     // v
                     return metadata.CalibrationHelper.GetSpeedAbbreviation();
+                
                 case Kinematics.LinearAcceleration:
                 case Kinematics.LinearHorizontalAcceleration:
                 case Kinematics.LinearVerticalAcceleration:
+                case Kinematics.TangentialAcceleration:
+                case Kinematics.CentripetalAcceleration:
+                case Kinematics.ResultantLinearAcceleration:
                     // a
                     return metadata.CalibrationHelper.GetAccelerationAbbreviation();
+
                 case Kinematics.AngularPosition:
                 case Kinematics.TotalAngularDisplacement:
                     // theta
                     return metadata.CalibrationHelper.GetAngleAbbreviation();
+
                 case Kinematics.AngularVelocity:
                     // omega
                     return metadata.CalibrationHelper.GetAngularVelocityAbbreviation();
+
                 case Kinematics.AngularAcceleration:
-                case Kinematics.TangentialAcceleration:
-                case Kinematics.CentripetalAcceleration:
-                case Kinematics.ResultantLinearAcceleration:
                     // alpha
                     return metadata.CalibrationHelper.GetAngularAccelerationAbbreviation();
+
                 default:
                     return string.Empty;
             }

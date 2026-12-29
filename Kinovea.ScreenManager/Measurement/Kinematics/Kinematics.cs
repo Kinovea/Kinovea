@@ -7,14 +7,17 @@ namespace Kinovea.ScreenManager
 {
     public enum Kinematics
     {
+        // The basic coordinates are relative to the (moving) coordinate system origin.
         X,                              // Calibrated horizontal position, optionally filtered.
         Y,                              // Calibrated vertical position, optionally filtered.
         XRaw,                           // Calibrated horizontal position before filtering.
         YRaw,                           // Calibrated vertical position before filtering.
 
-        LinearDistance,                 // Cumulative distance traveled along the trajectory.
-        LinearHorizontalDisplacement,   // Signed horizontal displacement from the first trajectory point.
-        LinearVerticalDisplacement,     // Signed vertical displacement from the first trajectory point.
+        TravelDistance,                 // Cumulative distance traveled along the trajectory.
+        
+        DisplacementMagnitude,          // Straight-line distance between current and initial coordinates.
+        DisplacementHorizontal,         // Signed difference between current and initial X coordinates.
+        DisplacementVertical,           // Signed difference between current and initial Y coordinates.
 
         LinearSpeed,                    // Magnitude of velocity estimated from neighboring trajectory points.
         LinearHorizontalVelocity,       // Signed horizontal component of velocity.

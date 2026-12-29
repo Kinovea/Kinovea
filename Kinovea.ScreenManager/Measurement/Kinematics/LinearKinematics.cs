@@ -55,9 +55,13 @@ namespace Kinovea.ScreenManager
                 getCoord = traj.RawCoordinates;
 
             tsc.InitializeKinematicComponents(new List<Kinematics>(){
-                Kinematics.LinearDistance,
-                Kinematics.LinearHorizontalDisplacement,
-                Kinematics.LinearVerticalDisplacement,
+                
+                Kinematics.TravelDistance,
+
+                Kinematics.DisplacementMagnitude,
+                Kinematics.DisplacementHorizontal,
+                Kinematics.DisplacementVertical,
+
                 Kinematics.LinearSpeed,
                 Kinematics.LinearHorizontalVelocity,
                 Kinematics.LinearVerticalVelocity,
@@ -77,17 +81,19 @@ namespace Kinovea.ScreenManager
         {
             PointF o = getCoord(0);
 
-            tsc[Kinematics.LinearDistance][0] = 0;
-            tsc[Kinematics.LinearHorizontalDisplacement][0] = 0;
-            tsc[Kinematics.LinearVerticalDisplacement][0] = 0;
+            tsc[Kinematics.TravelDistance][0] = 0;
+            tsc[Kinematics.DisplacementMagnitude][0] = 0;
+            tsc[Kinematics.DisplacementHorizontal][0] = 0;
+            tsc[Kinematics.DisplacementVertical][0] = 0;
 
             for (int i = 1; i < tsc.Length; i++)
             {
                 PointF a = getCoord(i - 1);
                 PointF b = getCoord(i);
-                tsc[Kinematics.LinearDistance][i] = tsc[Kinematics.LinearDistance][i-1] + GetDistance(a, b, Component.Magnitude);
-                tsc[Kinematics.LinearHorizontalDisplacement][i] = GetDistance(o, b, Component.Horizontal);
-                tsc[Kinematics.LinearVerticalDisplacement][i] = GetDistance(o, b, Component.Vertical);
+                tsc[Kinematics.TravelDistance][i] = tsc[Kinematics.TravelDistance][i-1] + GetDistance(a, b, Component.Magnitude);
+                tsc[Kinematics.DisplacementMagnitude][i] = GetDistance(o, b, Component.Magnitude);
+                tsc[Kinematics.DisplacementHorizontal][i] = GetDistance(o, b, Component.Horizontal);
+                tsc[Kinematics.DisplacementVertical][i] = GetDistance(o, b, Component.Vertical);
             }
         }
 

@@ -217,15 +217,18 @@ namespace Kinovea.Services
         CircularDeviation,
 
         /// <summary>
-        /// Horizontal offset (signed).
-        /// Horizontal component of the offset between the first point and the current point.
+        /// Straight-line distance between current and initial coordinates.
         /// </summary>
-        TotalHorizontalDisplacement,
+        DisplacementMagnitude,
 
         /// <summary>
-        /// Vertical offset (signed).
-        /// Horizontal component of the offset between the first point and the current point.
+        /// Signed difference between current and initial X coordinates.
         /// </summary>
-        TotalVerticalDisplacement,
+        DisplacementX,
+
+        /// <summary>
+        /// Signed difference between current and initial Y coordinates.
+        /// </summary>
+        DisplacementY,
     }
 }
