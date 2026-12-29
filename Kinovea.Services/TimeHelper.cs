@@ -115,8 +115,6 @@ namespace Kinovea.Services
             return outputTimeCode;
         }
 
-
-
         /// <summary>
         /// Input    : Milliseconds (Can be negative.)
         /// Output   : [h:][mm:]ss.xx[x].

@@ -56,8 +56,11 @@ namespace Kinovea.ScreenManager
         private Metadata metadata;
         private List<DrawingTrack> listedTracks = new List<DrawingTrack>();
         private DrawingTrack selectedTrack;
+        private TimeSeriesPlotSpecification selectedChannel;
         private KinematicsTimeline timeline;
         private string unitAbbreviation = "";
+        private TimeSeriesCollection plottedCollection;
+        private Color plottedColor = Color.Empty;
 
         private long cursorTimestamp = -1;
         private long seekStart = -1;
@@ -67,7 +70,6 @@ namespace Kinovea.ScreenManager
         private LineAnnotation cursor;
         private PointAnnotation valueMarker;
         private LinearAxis xAxis;
-        private Color plottedColor = Color.Empty;
 
         #region Export menu
         private ContextMenuStrip mnuExport = new ContextMenuStrip();
@@ -142,7 +144,10 @@ namespace Kinovea.ScreenManager
             {
                 // Another video: start over, the plot is rebuilt by UpdateTrackList.
                 selectedTrack = null;
+                selectedChannel = null;
                 timeline = null;
+                plottedCollection = null;
+                plottedColor = Color.Empty;
                 xAxis = null;
                 cursor = null;
                 valueMarker = null;
@@ -182,29 +187,66 @@ namespace Kinovea.ScreenManager
         {
             listedTracks = metadata != null ? metadata.Tracks() : new List<DrawingTrack>();
 
-            // Build a plot-friendly version of the selected kinematics channel, for all the tracks.
-            List<KinematicsTimeline> timelines = listedTracks.Select(t => BuildTimeline(t, metadata)).ToList();
-            List<Guid> ids = listedTracks.Select(t => t.Id).ToList();
-            List<bool> hasData = timelines.Select(t => HasEnoughData(t)).ToList();
-            int index = GetBestTrackIndex(ids, hasData, preferred);
+            int index = -1;
 
+            // Check if the preferred track is present in the list, even if it has no data.
+            if (preferred != Guid.Empty)
+            {
+                foreach (DrawingTrack track in listedTracks)
+                {
+                    if (track.Id == preferred)
+                    {
+                        index = listedTracks.IndexOf(track);
+                        break;
+                    }
+                }
+            }
+                
+            // If not, find the first trajectory with at least two finite values in the selected channel.
+            if (index < 0)
+            {
+                for (int i = 0; i < listedTracks.Count; i++)
+                {
+                    if (HasEnoughData(listedTracks[i], selectedChannel.Channel))
+                    {
+                        index = i;
+                        break;
+                    }
+                }
+            }
+
+            // If no track is suitable, select the first one if any.
+            if (index < 0 && listedTracks.Count > 0)
+            {
+                index = 0;
+            }
+
+            // Build the combo box with the names of the tracks.
             cmbTrack.BeginUpdate();
             cmbTrack.Items.Clear();
             foreach (DrawingTrack track in listedTracks)
+            {
                 cmbTrack.Items.Add(track.Name ?? "");
+            }
 
             cmbTrack.SelectedIndex = index;
             cmbTrack.EndUpdate();
 
             DrawingTrack newTrack = index >= 0 ? listedTracks[index] : null;
-            KinematicsTimeline newTimeline = index >= 0 ? timelines[index] : null;
             bool selectedTrackChanged = newTrack != selectedTrack;
-            bool dataChanged = !SameData(timeline, newTimeline);
-
             selectedTrack = newTrack;
-            timeline = newTimeline;
-            if (selectedTrackChanged || dataChanged || plotView.Model == null)
+
+            // Build a plot-friendly version of the selected time series.
+            if (selectedTrackChanged)
+            {
+                timeline = newTrack != null ? BuildTimeline(metadata, selectedTrack, selectedChannel) : null;
+                plottedCollection = newTrack.TimeSeriesCollection;
+            }
+
+            if (plotView.Model == null || selectedTrackChanged)
+            {
                 RebuildPlot(!selectedTrackChanged);
+            }
         }
 
         /// <summary>
@@ -219,45 +261,6 @@ namespace Kinovea.ScreenManager
         }
 
         /// <summary>
-        /// Returns the index of the best track to show.
-        /// The current selection is kept if it is still in the list, even without data.
-        /// Otherwise the first trajectory with data is used, 
-        /// otherwise the first track, otherwise returns -1 if the list is empty.
-        /// Guid.Empty as current means nothing is selected.
-        /// </summary>
-        public static int GetBestTrackIndex(IList<Guid> trackIds, IList<bool> hasData, Guid current)
-        {
-            if (trackIds == null)
-                throw new ArgumentNullException("trackIds");
-
-            if (hasData == null)
-                throw new ArgumentNullException("hasData");
-
-            if (trackIds.Count != hasData.Count)
-                throw new ArgumentException("The lists must have the same length.");
-
-            if (trackIds.Count == 0)
-                return -1;
-
-            if (current != Guid.Empty)
-            {
-                for (int i = 0; i < trackIds.Count; i++)
-                {
-                    if (trackIds[i] == current)
-                        return i;
-                }
-            }
-
-            for (int i = 0; i < hasData.Count; i++)
-            {
-                if (hasData[i])
-                    return i;
-            }
-
-            return 0;
-        }
-
-        /// <summary>
         /// A track was changed outside the panel (name, color, data or tracking status).
         /// Update its name in the drop-down and, if it is the one shown, rebuild the plot only when
         /// its color or data changed, keeping the visible time range.
@@ -265,30 +268,40 @@ namespace Kinovea.ScreenManager
         /// </summary>
         public void RefreshTrack(DrawingTrack track)
         {
-            if (track == null || metadata == null)
+            if (metadata == null || track == null)
                 return;
 
             int index = listedTracks.IndexOf(track);
             if (index < 0)
             {
-                // Not listed yet.
                 UpdateTrackList();
                 return;
             }
 
             string name = track.Name ?? "";
-            if ((string)cmbTrack.Items[index] != name)
+            bool nameChanged = (string)cmbTrack.Items[index] != name;
+            if (nameChanged)
+            {
                 cmbTrack.Items[index] = name;
+            }
 
             if (track != selectedTrack)
                 return;
 
-            KinematicsTimeline newTimeline = BuildTimeline(track, metadata);
-            bool dataChanged = !SameData(timeline, newTimeline);
+            // When kinematics are rebuilt the track creates a new collection.
+            bool dataChanged = !ReferenceEquals(plottedCollection, track.TimeSeriesCollection);
+            if (dataChanged)
+            {
+                timeline = BuildTimeline(metadata, track, selectedChannel);
+                plottedCollection = track.TimeSeriesCollection;
+            }
+            
             bool colorChanged = track.MainColor.ToArgb() != plottedColor.ToArgb();
-            timeline = newTimeline;
-            if (dataChanged || colorChanged || plotView.Model == null)
+
+            if (plotView.Model == null || nameChanged || dataChanged || colorChanged)
+            {
                 RebuildPlot(true);
+            }
         }
 
         /// <summary>
@@ -299,7 +312,9 @@ namespace Kinovea.ScreenManager
             metadata = null;
             listedTracks.Clear();
             selectedTrack = null;
+            selectedChannel = null;
             timeline = null;
+            plottedCollection = null;
             cursor = null;
             cursorTimestamp = -1;
             valueMarker = null;
@@ -311,26 +326,41 @@ namespace Kinovea.ScreenManager
         /// <summary>
         /// The user selected a different track in the drop-down.
         /// </summary>
-        private void cmbTrack_SelectedIndexChanged(object sender, EventArgs e)
+        private void cmbTrack_SelectionChangeCommitted(object sender, EventArgs e)
         {
             int index = cmbTrack.SelectedIndex;
             if (index < 0 || index >= listedTracks.Count || listedTracks[index] == selectedTrack)
                 return;
 
             selectedTrack = listedTracks[index];
-            timeline = BuildTimeline(selectedTrack, metadata);
+            timeline = BuildTimeline(metadata, selectedTrack, selectedChannel);
+            plottedCollection = selectedTrack.TimeSeriesCollection;
             RebuildPlot(false);
 
             // Give the focus back to the plot so the arrow keys step the video instead of changing the track.
             plotView.Focus();
         }
 
-        private void cmbPlotSpec_SelectedIndexChanged(object sender, EventArgs e)
+        private void cmbPlotSpec_SelectionChangeCommitted(object sender, EventArgs e)
         {
-            if (selectedTrack == null || metadata == null)
+            if (metadata == null)
                 return;
 
-            timeline = BuildTimeline(selectedTrack, metadata);
+            selectedChannel = cmbPlotSpec.SelectedItem as TimeSeriesPlotSpecification;
+            if (selectedChannel == null)
+                return;
+
+            unitAbbreviation = selectedChannel.Abbreviation;
+
+            if (selectedTrack == null)
+            {
+                timeline = null;
+                plottedCollection = null;
+                return;
+            }
+
+            timeline = BuildTimeline(metadata, selectedTrack, selectedChannel);
+            plottedCollection = selectedTrack.TimeSeriesCollection;
             RebuildPlot(false);
             plotView.Focus();
         }
@@ -341,11 +371,12 @@ namespace Kinovea.ScreenManager
         /// </summary>
         private void RefreshSelectedTrack(bool keepZoom)
         {
-            if (selectedTrack == null || metadata == null)
+            if (metadata == null || selectedTrack == null || selectedChannel == null)
                 return;
 
             selectedTrack.UpdateKinematics();
-            timeline = BuildTimeline(selectedTrack, metadata);
+            timeline = BuildTimeline(metadata, selectedTrack, selectedChannel);
+            plottedCollection = selectedTrack.TimeSeriesCollection;
             RebuildPlot(keepZoom);
         }
 
@@ -354,23 +385,28 @@ namespace Kinovea.ScreenManager
         /// </summary>
         private bool HasData()
         {
-            return HasEnoughData(timeline);
-        }
-
-        private static bool HasEnoughData(KinematicsTimeline timeline)
-        {
             return timeline != null && timeline.Count >= 2;
         }
 
-        /// <summary>
-        /// True if the two timelines have the same samples, false if one is null or they differ.
-        /// </summary>
-        private static bool SameData(KinematicsTimeline a, KinematicsTimeline b)
+        private static bool HasEnoughData(DrawingTrack track, Kinematics channel)
         {
-            if (a == null || b == null)
-                return a == b;
+            TimeSeriesCollection tsc = track.TimeSeriesCollection;
+            if (tsc == null || tsc.Length < 2)
+                return false;
 
-            return a.Times.SequenceEqual(b.Times) && a.Values.SequenceEqual(b.Values);
+            double[] values = tsc[channel];
+            int count = 0;
+
+            foreach (double value in values)
+            {
+                if (double.IsNaN(value) || double.IsInfinity(value))
+                    continue;
+
+                if (++count >= 2)
+                    return true;
+            }
+
+            return false;
         }
 
         /// <summary>
@@ -378,6 +414,7 @@ namespace Kinovea.ScreenManager
         /// </summary>
         private void PopulatePlotSpecifications()
         {
+            Kinematics channel = selectedChannel != null ? selectedChannel.Channel : Kinematics.LinearSpeed;
             cmbPlotSpec.Items.Clear();
 
             if (metadata == null)
@@ -401,9 +438,13 @@ namespace Kinovea.ScreenManager
             AddPlotSpecification(Kinematics.LinearAcceleration, a, ScreenManagerLang.dlgConfigureTrajectory_ExtraData_Acceleration);
             AddPlotSpecification(Kinematics.LinearHorizontalAcceleration, a, ScreenManagerLang.dlgConfigureTrajectory_ExtraData_HorizontalAcceleration);
             AddPlotSpecification(Kinematics.LinearVerticalAcceleration, a, ScreenManagerLang.dlgConfigureTrajectory_ExtraData_VerticalAcceleration);
+        
+            selectedChannel = cmbPlotSpec.Items
+                .Cast<TimeSeriesPlotSpecification>()
+                .FirstOrDefault(s => s.Channel == channel);
 
-            // Select speed by default.
-            cmbPlotSpec.SelectedIndex = 5;
+            cmbPlotSpec.SelectedItem = selectedChannel;
+            unitAbbreviation = selectedChannel != null ? selectedChannel.Abbreviation : "";
         }
 
         private void AddPlotSpecification(Kinematics component, string abbreviation, string label)
@@ -414,24 +455,17 @@ namespace Kinovea.ScreenManager
         /// <summary>
         /// Build a time series ready to be plotted.
         /// </summary>
-        private KinematicsTimeline BuildTimeline(DrawingTrack track, Metadata metadata)
+        private KinematicsTimeline BuildTimeline(Metadata metadata, DrawingTrack track, TimeSeriesPlotSpecification spec)
         {
+            if (metadata == null || track == null || spec == null)
+                return KinematicsTimeline.Empty();
+
             TimeSeriesCollection tsc = track.TimeSeriesCollection;
-            if (metadata == null || tsc == null || tsc.Length == 0)
+            if (tsc == null || tsc.Length == 0)
                 return KinematicsTimeline.Empty();
 
             try
             {
-
-                TimeSeriesPlotSpecification spec = cmbPlotSpec.SelectedItem as TimeSeriesPlotSpecification;
-                unitAbbreviation = spec.Abbreviation;
-
-                if (spec == null)
-                    return KinematicsTimeline.Empty();
-
-                // The TimeSeriesCollection already has all the kinematics series pre-computed, 
-                // but using absolute timestamps and possibly with non-finite values.
-                // Build a plotting-friendly version of the selected kinematics.
                 return KinematicsTimeline.Build(
                     tsc.Times,
                     tsc[spec.Channel],
@@ -668,7 +702,7 @@ namespace Kinovea.ScreenManager
         /// Empty plot with a message in the middle, shown when there is no track or no data to draw.
         /// The axes are hidden and fixed so the message stays centered and the plot cannot be panned or zoomed.
         /// </summary>
-        private static PlotModel CreateHintPlot(string text)
+        private PlotModel CreateHintPlot(string text)
         {
             PlotModel model = new PlotModel();
             model.PlotAreaBorderColor = OxyColors.Transparent;
@@ -684,6 +718,7 @@ namespace Kinovea.ScreenManager
             hint.StrokeThickness = 0;
             model.Annotations.Add(hint);
 
+            ApplyPlotTheme(model, chkDarkMode.Checked);
             return model;
         }
 

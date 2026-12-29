@@ -58,7 +58,7 @@ namespace Kinovea.ScreenManager
       this.cmbTrack.Name = "cmbTrack";
       this.cmbTrack.Size = new System.Drawing.Size(180, 24);
       this.cmbTrack.TabIndex = 0;
-      this.cmbTrack.SelectedIndexChanged += new System.EventHandler(this.cmbTrack_SelectedIndexChanged);
+      this.cmbTrack.SelectionChangeCommitted += new System.EventHandler(this.cmbTrack_SelectionChangeCommitted);
       // 
       // pnlHeader
       // 
@@ -100,7 +100,7 @@ namespace Kinovea.ScreenManager
       this.cmbPlotSpec.Name = "cmbPlotSpec";
       this.cmbPlotSpec.Size = new System.Drawing.Size(190, 24);
       this.cmbPlotSpec.TabIndex = 22;
-      this.cmbPlotSpec.SelectedIndexChanged += new System.EventHandler(this.cmbPlotSpec_SelectedIndexChanged);
+      this.cmbPlotSpec.SelectionChangeCommitted += new System.EventHandler(this.cmbPlotSpec_SelectionChangeCommitted);
       // 
       // chkStats
       // 
