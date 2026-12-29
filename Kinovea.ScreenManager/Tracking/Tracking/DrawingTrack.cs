@@ -1011,10 +1011,11 @@ namespace Kinovea.ScreenManager
                     break;
 
                 case MeasureLabelType.Position:
-                case MeasureLabelType.TravelDistance:
+                case MeasureLabelType.DistanceToOrigin:
                 case MeasureLabelType.DisplacementMagnitude:
                 case MeasureLabelType.DisplacementX:
                 case MeasureLabelType.DisplacementY:
+                case MeasureLabelType.TravelDistance:
                     displayText = GetMeasureLabelPositionDistance(measureLabelType, index);
                     break;
 
@@ -1058,8 +1059,8 @@ namespace Kinovea.ScreenManager
             switch (type)
             {
                 case MeasureLabelType.Position:
-                    double x = timeSeriesCollection[Kinematics.XRaw][index];
-                    double y = timeSeriesCollection[Kinematics.YRaw][index];
+                    double x = timeSeriesCollection[Kinematics.X][index];
+                    double y = timeSeriesCollection[Kinematics.Y][index];
                     displayText = string.Format(culture, "{0:0.00} ; {1:0.00} {2}", x, y, helper.GetLengthAbbreviation());
                     break;
                 case MeasureLabelType.DistanceToOrigin:

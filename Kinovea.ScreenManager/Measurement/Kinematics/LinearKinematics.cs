@@ -73,14 +73,14 @@ namespace Kinovea.ScreenManager
                 Kinematics.LinearVerticalAcceleration,
             });
 
-            ComputeDistances(tsc, calibrationHelper, getCoord);
+            ComputeDistances(tsc, getCoord);
             ComputeVelocities(tsc, calibrationHelper, getCoord);
             ComputeAccelerations(tsc, calibrationHelper, getCoord);
 
             return tsc;
         }
 
-        private void ComputeDistances(TimeSeriesCollection tsc, CalibrationHelper calibrationHelper, Func<int, PointF> getCoord)
+        private void ComputeDistances(TimeSeriesCollection tsc, Func<int, PointF> getCoord)
         {
             // Note: the coordinates are already calibrated and relative to the moving coordinate system.
             PointF origin = PointF.Empty;

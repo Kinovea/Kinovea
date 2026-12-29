@@ -8,11 +8,11 @@ namespace Kinovea.ScreenManager
     public enum Kinematics
     {
         // 1. Relative to the (moving) coordinate system origin.
-        X,                              // Calibrated horizontal position, optionally filtered.
-        Y,                              // Calibrated vertical position, optionally filtered.
         XRaw,                           // Calibrated horizontal position before filtering.
         YRaw,                           // Calibrated vertical position before filtering.
-        DistanceToOrigin,                       // Distance between current coordinates and the origin of the coordinate system.
+        X,                              // Calibrated horizontal position, optionally filtered.
+        Y,                              // Calibrated vertical position, optionally filtered.
+        DistanceToOrigin,               // Distance between current coordinates and the origin of the coordinate system.
 
         // 2. Relative to the initial point of the trajectory.
         DisplacementMagnitude,          // Distance between current and initial coordinates.
