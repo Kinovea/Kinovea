@@ -986,9 +986,10 @@ namespace Kinovea.ScreenManager
                 case MeasureLabelType.HorizontalVelocity: return ScreenManagerLang.dlgConfigureTrajectory_ExtraData_HorizontalVelocity;
                 case MeasureLabelType.VerticalVelocity: return ScreenManagerLang.dlgConfigureTrajectory_ExtraData_VerticalVelocity;
 
-                case MeasureLabelType.LinearTangentialAcceleration: return ScreenManagerLang.dlgConfigureTrajectory_ExtraData_Acceleration;
-                case MeasureLabelType.AccelerationHorizontal: return ScreenManagerLang.dlgConfigureTrajectory_ExtraData_HorizontalAcceleration;
-                case MeasureLabelType.AccelerationVertical: return ScreenManagerLang.dlgConfigureTrajectory_ExtraData_VerticalAcceleration;
+                case MeasureLabelType.AccelerationMagnitude: return "Acceleration (magnitude)";
+                case MeasureLabelType.AccelerationHorizontal: return "Acceleration (horizontal)";
+                case MeasureLabelType.AccelerationVertical: return "Acceleration (vertical)";
+                case MeasureLabelType.LinearTangentialAcceleration: return "Tangential acceleration";
             }
 
             return "";
@@ -1023,9 +1024,10 @@ namespace Kinovea.ScreenManager
                 case MeasureLabelType.Speed:
                 case MeasureLabelType.HorizontalVelocity:
                 case MeasureLabelType.VerticalVelocity:
-                case MeasureLabelType.LinearTangentialAcceleration:
+                case MeasureLabelType.AccelerationMagnitude:
                 case MeasureLabelType.AccelerationHorizontal:
                 case MeasureLabelType.AccelerationVertical:
+                case MeasureLabelType.LinearTangentialAcceleration:
                     displayText = GetMeasureLabelSpeedAcceleration(measureLabelType, index);
                     break;
 
