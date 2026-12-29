@@ -15,8 +15,8 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <Compile Include="..\Kinovea.ScreenManager\Measurement\Kinematics\SpeedTimeline.cs" Link="Linked\SpeedTimeline.cs" />
-    <Compile Include="..\Kinovea.ScreenManager\Measurement\Kinematics\KinematicsTrackSelection.cs" Link="Linked\KinematicsTrackSelection.cs" />
+    <Compile Include="..\Kinovea.ScreenManager\Measurement\Plotting\KinematicsTimeline.cs" Link="Linked\KinematicsTimeline.cs" />
+    <Compile Include="..\Kinovea.ScreenManager\Measurement\Plotting\KinematicsPanel.TrackSelection.cs" Link="Linked\KinematicsPanel.TrackSelection.cs" />
   </ItemGroup>
 
   <ItemGroup>

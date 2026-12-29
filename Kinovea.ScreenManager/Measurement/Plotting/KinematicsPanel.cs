@@ -250,39 +250,8 @@ namespace Kinovea.ScreenManager
         {
             listedTracks = metadata != null ? metadata.Tracks() : new List<DrawingTrack>();
 
-            int index = -1;
-
-            // Check if the preferred track is present in the list, even if it has no data.
-            if (preferred != Guid.Empty)
-            {
-                foreach (DrawingTrack track in listedTracks)
-                {
-                    if (track.Id == preferred)
-                    {
-                        index = listedTracks.IndexOf(track);
-                        break;
-                    }
-                }
-            }
-                
-            // If not, find the first track with at least two finite values in the selected channel.
-            if (index < 0)
-            {
-                for (int i = 0; i < listedTracks.Count; i++)
-                {
-                    if (HasEnoughData(listedTracks[i], selectedChannel.Channel))
-                    {
-                        index = i;
-                        break;
-                    }
-                }
-            }
-
-            // If no track is suitable, select the first one if any.
-            if (index < 0 && listedTracks.Count > 0)
-            {
-                index = 0;
-            }
+            int index = SelectTrackIndex(listedTracks, preferred, track => track.Id,
+                track => HasEnoughData(track, selectedChannel.Channel));
 
             // Build the combo box with the names of the tracks.
             cmbTracks.BeginUpdate();
@@ -447,19 +416,7 @@ namespace Kinovea.ScreenManager
             if (tsc == null || tsc.Length < 2)
                 return false;
 
-            double[] values = tsc[channel];
-            int count = 0;
-
-            foreach (double value in values)
-            {
-                if (double.IsNaN(value) || double.IsInfinity(value))
-                    continue;
-
-                if (++count >= 2)
-                    return true;
-            }
-
-            return false;
+            return HasEnoughSamples(tsc[channel]);
         }
 
         /// <summary>

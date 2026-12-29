@@ -370,6 +370,9 @@
     <Compile Include="Exporters\Video\VideoExporter.cs" />
     <Compile Include="Exporters\Video\WriterFFMpegCLI.cs" />
     <Compile Include="Exporters\Video\VideoExportFormat.cs" />
+    <Compile Include="Measurement\Plotting\KinematicsPanel.TrackSelection.cs">
+      <DependentUpon>KinematicsPanel.cs</DependentUpon>
+    </Compile>
     <Compile Include="Measurement\Plotting\KinematicsPanel.Designer.cs">
       <DependentUpon>KinematicsPanel.cs</DependentUpon>
     </Compile>
