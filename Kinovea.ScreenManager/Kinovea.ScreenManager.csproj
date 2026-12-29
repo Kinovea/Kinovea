@@ -802,6 +802,7 @@
     <Compile Include="Metadata\Drawings\GenericPosture\Impacts\ImpactType.cs" />
     <Compile Include="Metadata\Drawings\GenericPosture\SegmentLineStyle.cs" />
     <Compile Include="Metadata\Drawings\DrawingPlane.cs" />
+    <Compile Include="Metadata\Drawings\PlanePlacement.cs" />
     <Compile Include="Metadata\Interfaces\IDecorable.cs" />
     <Compile Include="Metadata\Interfaces\IInitializable.cs" />
     <Compile Include="Metadata\Interfaces\IKvaSerializable.cs" />

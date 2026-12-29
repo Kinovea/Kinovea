@@ -387,6 +387,7 @@ namespace Kinovea.ScreenManager
         private List<KeyframeBox> keyframeBoxes = new List<KeyframeBox>();
         private int m_iActiveKeyFrameIndex = -1;	// The index of the keyframe we are on, or -1 if not a KF.
         private AbstractDrawingTool m_ActiveTool;
+        private readonly PlanePlacement planePlacement = new PlanePlacement();
         private DrawingToolPointer m_PointerTool;
         private bool m_bKeyframePanelCollapsed = true;
         private bool m_bKeyframePanelCollapsedManual = false;
@@ -1309,6 +1310,7 @@ namespace Kinovea.ScreenManager
             firstTimestamp = 0;
 
             m_iActiveKeyFrameIndex = -1;
+            planePlacement.Clear();
             m_ActiveTool = m_PointerTool;
 
             m_bKeyframePanelCollapsed = true;
@@ -1668,7 +1670,11 @@ namespace Kinovea.ScreenManager
             {
                 // General
                 case PlayerScreenCommands.ResetViewport:
-                    DisablePlayAndDraw();
+                    // Escape cancels the unfinished plane without losing the zoom.
+                    if (planePlacement.InProgress)
+                        OnPoke();
+                    else
+                        DisablePlayAndDraw();
                     DoInvalidate();
                     break;
                 case PlayerScreenCommands.Close:
@@ -1914,6 +1920,7 @@ namespace Kinovea.ScreenManager
             // 1. Ensure no DrawingText is in edit mode.
             m_FrameServer.Metadata.AllDrawingTextToNormalMode();
 
+            planePlacement.Clear();
             m_ActiveTool = m_ActiveTool.KeepToolFrameChanged ? m_ActiveTool : m_PointerTool;
             if (m_ActiveTool == m_PointerTool)
             {
@@ -1953,6 +1960,7 @@ namespace Kinovea.ScreenManager
         }
         private void DisablePlayAndDraw()
         {
+            planePlacement.Clear();
             StopPlaying();
             m_ActiveTool = m_PointerTool;
             SetCursor(m_PointerTool.GetCursor(0));
@@ -4008,10 +4016,18 @@ namespace Kinovea.ScreenManager
                 // Note: if the active drawing is at initialization stage, it will receive the point commit during mouse up.
                 if (!m_FrameServer.Metadata.DrawingInitializing)
                 {
+                    PointF[] corners = null;
+                    if (m_ActiveTool.Name == "Plane")
+                    {
+                        corners = planePlacement.Add(m_DescaledMouse, currentTimestamp);
+                        if (corners == null)
+                            return;
+                    }
+
                     AddKeyframe();
                     if (m_iActiveKeyFrameIndex >= 0)
                     {
-                        CreateNewDrawing(m_FrameServer.Metadata.GetKeyframeId(m_iActiveKeyFrameIndex));
+                        CreateNewDrawing(m_FrameServer.Metadata.GetKeyframeId(m_iActiveKeyFrameIndex), corners);
                     }
                 }
             }
@@ -4060,7 +4076,7 @@ namespace Kinovea.ScreenManager
             }
         }
 
-        private void CreateNewDrawing(Guid managerId)
+        private void CreateNewDrawing(Guid managerId, PointF[] planeCorners = null)
         {
             m_FrameServer.Metadata.DeselectAll();
 
@@ -4086,6 +4102,9 @@ namespace Kinovea.ScreenManager
             if (!editingLabel)
             {
                 AbstractDrawing drawing = m_ActiveTool.GetNewDrawing(m_DescaledMouse, currentTimestamp, m_FrameServer.Metadata.AverageTimeStampsPerFrame, m_FrameServer.Metadata.ImageTransform);
+                if (planeCorners != null && drawing is DrawingPlane plane)
+                    plane.InitializeCorners(planeCorners);
+
                 if (DrawingAdding != null)
                     DrawingAdding(this, new DrawingEventArgs(drawing, managerId));
             }
@@ -4650,6 +4669,12 @@ namespace Kinovea.ScreenManager
 
             m_DescaledMouse = m_FrameServer.ImageTransform.Untransform(e.Location);
 
+            if (planePlacement.InProgress && (e.Button == MouseButtons.None || e.Button == MouseButtons.Left))
+            {
+                DoInvalidate();
+                return;
+            }
+
             if (e.Button == MouseButtons.None && m_FrameServer.Metadata.Magnifier.Initializing)
             {
                 // Moving the magnifier source area around.
@@ -4785,7 +4810,7 @@ namespace Kinovea.ScreenManager
                 return;
             }
 
-            if (e.Button != MouseButtons.Left)
+            if (e.Button != MouseButtons.Left || planePlacement.InProgress)
                 return;
 
             m_DescaledMouse = m_FrameServer.ImageTransform.Untransform(e.Location);
@@ -4892,6 +4917,29 @@ namespace Kinovea.ScreenManager
                 ToggleImageFillMode();
             }
         }
+        // Draw only on the player surface, never in exported frames.
+        private void DrawPlanePreview(Graphics canvas, IImageToViewportTransformer transform)
+        {
+            List<Point> points = transform.Transform(planePlacement.Corners);
+            Point cursor = transform.Transform(m_DescaledMouse);
+            Color color = planePlacement.CanAdd(m_DescaledMouse) ? Color.White : Color.Red;
+            using (Pen guide = new Pen(color, 2) { DashStyle = DashStyle.Dash })
+            {
+                canvas.DrawLine(guide, points[points.Count - 1], cursor);
+                if (points.Count == 3)
+                    canvas.DrawLine(guide, cursor, points[0]);
+            }
+
+            for (int i = 0; i < points.Count; i++)
+            {
+                Point p = points[i];
+                if (i > 0)
+                    canvas.DrawLine(Pens.White, points[i - 1], p);
+                canvas.FillEllipse(Brushes.White, p.X - 4, p.Y - 4, 8, 8);
+                canvas.DrawEllipse(Pens.Black, p.X - 4, p.Y - 4, 8, 8);
+            }
+        }
+
         private void SurfaceScreen_Paint(object sender, PaintEventArgs e)
         {
             //-------------------------------------------------------------------
@@ -4919,6 +4967,9 @@ namespace Kinovea.ScreenManager
                     }
 
                     FlushOnGraphics(m_FrameServer.CurrentImage, e.Graphics, m_viewportManipulator.RenderingSize, iKeyFrameIndex, currentTimestamp, m_FrameServer.ImageTransform);
+
+                    if (planePlacement.InProgress)
+                        DrawPlanePreview(e.Graphics, m_FrameServer.ImageTransform);
 
                     if (m_MessageToaster.Enabled)
                     {
@@ -5326,6 +5377,7 @@ namespace Kinovea.ScreenManager
         {
             // This method is called on each frame during frame-by-frame navigation.
             // keep it fast or fix the strategy.
+            planePlacement.ChangeFrame(timestamp);
             sidePanelKeyframes.HighlightKeyframe(timestamp);
             m_iActiveKeyFrameIndex = -1;
             
@@ -5876,6 +5928,7 @@ namespace Kinovea.ScreenManager
             if (!m_FrameServer.Loaded)
                 return;
 
+            planePlacement.Clear();
             m_ActiveTool = m_PointerTool;
 
             switch (m_FrameServer.Metadata.Magnifier.Mode)
@@ -5954,7 +6007,8 @@ namespace Kinovea.ScreenManager
             }
             else
             {
-                Cursor cursor = cursorManager.GetToolCursor(m_ActiveTool, m_FrameServer.ImageTransform.Scale);
+                Cursor cursor = m_ActiveTool.Name == "Plane" ? Cursors.Cross :
+                    cursorManager.GetToolCursor(m_ActiveTool, m_FrameServer.ImageTransform.Scale);
                 SetCursor(cursor);
             }
         }
