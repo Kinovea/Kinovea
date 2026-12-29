@@ -76,8 +76,8 @@ namespace Kinovea.ScreenManager
 
             ComputeDistances(tsc, getCoord);
             ComputeVelocities(tsc, calibrationHelper, getCoord);
-            ComputeAccelerations(tsc, calibrationHelper, getCoord);
-
+            ComputeAccelerations(tsc, calibrationHelper);
+            InvalidateDerivativeEdges(tsc, calibrationHelper);
             return tsc;
         }
 
@@ -161,7 +161,7 @@ namespace Kinovea.ScreenManager
             }
         }
 
-        private void ComputeAccelerations(TimeSeriesCollection tsc, CalibrationHelper calibrationHelper, Func<int, PointF> getCoord)
+        private void ComputeAccelerations(TimeSeriesCollection tsc, CalibrationHelper calibrationHelper)
         {
             if (tsc.Length <= 4)
             {
@@ -171,7 +171,7 @@ namespace Kinovea.ScreenManager
                 return;
             }
 
-            // First pass: average speed over 2t centered on each data point.
+            // First pass: velocity vector.
             for (int i = 2; i < tsc.Length - 2; i++)
             {
                 float t = calibrationHelper.GetTime(2);
@@ -187,7 +187,7 @@ namespace Kinovea.ScreenManager
 
             if (PreferencesManager.PlayerPreferences.EnableHighSpeedDerivativesSmoothing)
             {
-                // Second pass: extra smoothing derivatives.
+                // Second pass: extra smoothing.
                 // This is only applied for high speed videos where the digitization is very noisy 
                 // due to the combination of increased time resolution and decreased spatial resolution.
                 double constantAccelerationSpan = 50;
@@ -250,6 +250,32 @@ namespace Kinovea.ScreenManager
             }
         }
 
+        /// <summary>
+        /// Invalidate the edges of the derivative time series to avoid boundary artifacts.
+        /// These samples are unreliable and they pollute the statistics.
+        /// </summary>
+        private void InvalidateDerivativeEdges(TimeSeriesCollection tsc, CalibrationHelper calibrationHelper)
+        {
+            // Experimental margins for filtering boundary artifacts.
+            const double velocityMarginSeconds = 0.1;
+            const double accelerationMarginSeconds = 0.2;
+
+            double fps = calibrationHelper.CaptureFramesPerSecond;
+
+            int velocityMargin = Math.Max(1, (int)Math.Ceiling(velocityMarginSeconds * fps));
+            int accelerationMargin = Math.Max(velocityMargin + 1, (int)Math.Ceiling(accelerationMarginSeconds * fps));
+
+            // Velocity
+            TimeSeriesPadder.Pad(tsc[Kinematics.LinearVelocityHorizontal], velocityMargin);
+            TimeSeriesPadder.Pad(tsc[Kinematics.LinearVelocityVertical], velocityMargin);
+            TimeSeriesPadder.Pad(tsc[Kinematics.LinearSpeed], velocityMargin);
+
+            // Acceleration
+            TimeSeriesPadder.Pad(tsc[Kinematics.LinearAccelerationHorizontal], accelerationMargin);
+            TimeSeriesPadder.Pad(tsc[Kinematics.LinearAccelerationVertical], accelerationMargin);
+            TimeSeriesPadder.Pad(tsc[Kinematics.LinearAccelerationMagnitude], accelerationMargin);
+            TimeSeriesPadder.Pad(tsc[Kinematics.LinearTangentialAcceleration], accelerationMargin);
+        }
         #region Low level
 
         private float GetDistance(PointF a, PointF b, Component component)

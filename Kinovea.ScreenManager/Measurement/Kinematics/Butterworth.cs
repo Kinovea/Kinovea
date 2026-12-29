@@ -48,6 +48,8 @@ namespace Kinovea.ScreenManager
         private double correctionFactor;
         private const double SQRT2 = 1.4142135623730950488;
 
+        private const int padding = 10;
+
         /// <summary>
         /// Filter a list of samples and return a list of lists of filtered values at various test cutoff frequencies.
         /// The number of samples must be >= 10.
@@ -58,15 +60,14 @@ namespace Kinovea.ScreenManager
         /// <param name="bestCutoff">The best guess cutoff frequency found at minimal autocorrelation of residuals.</param>
         public List<FilteringResult> FilterSamples(double[] samples, double fs, int fcTests, out int bestCutoffIndex)
         {
-            if (samples.Length <= 10)
-                throw new ArgumentException("Number of samples must be superior to 10");
+            if (samples.Length <= padding)
+                throw new ArgumentException("Insufficient sample count");
 
             List<FilteringResult> results = new List<FilteringResult>();
 
             double nyquist = fs / 2;
             UpdateCorrectionFactor(2);
 
-            int padding = 10;
             double[] padded = AddPadding(samples, padding);
 
             // Compute filtered result for a range of fc.
