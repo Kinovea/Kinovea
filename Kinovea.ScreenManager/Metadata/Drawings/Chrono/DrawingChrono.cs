@@ -608,6 +608,8 @@ namespace Kinovea.ScreenManager
                 });
             }
 
+            mnuShowLabel.Checked = showLabel;
+
             contextMenu.AddRange(new ToolStripItem[] {
                 mnuVisibility,
                 mnuAction,
