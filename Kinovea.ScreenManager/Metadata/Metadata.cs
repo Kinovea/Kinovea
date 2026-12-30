@@ -781,8 +781,8 @@ namespace Kinovea.ScreenManager
         public bool IsAttachedDrawing(AbstractDrawing drawing)
         {
             bool detached =
-                chronoManager.Drawings.Contains(drawing) ||
-                trackManager.Drawings.Contains(drawing) ||
+                IsChronoLike(drawing) ||
+                drawing is DrawingTrack ||
                 SingletonDrawingsManager.Drawings.Contains(drawing);
 
             return !detached;
