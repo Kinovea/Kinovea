@@ -37,7 +37,7 @@ namespace Kinovea.ScreenManager
                 string localized = ScreenManagerLang.ResourceManager.GetString(displayName);
 
                 if (string.IsNullOrEmpty(localized))
-                    return name;
+                    return displayName;
 
                 return localized;
             }
