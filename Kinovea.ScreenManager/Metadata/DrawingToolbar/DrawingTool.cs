@@ -35,11 +35,19 @@ namespace Kinovea.ScreenManager
                     return name;
 
                 string localized = ScreenManagerLang.ResourceManager.GetString(displayName);
+                if (!string.IsNullOrEmpty(localized))
+                    return localized;
 
-                if (string.IsNullOrEmpty(localized))
-                    return displayName;
-
-                return localized;
+                // Temporary list of drawing names that aren't localized yet.
+                switch (displayName)
+                {
+                    case "DrawingName_Counter":
+                        return "Counter";
+                    case "DrawingName_ChronoMulti":
+                        return "Advanced stopwatch";
+                    default:
+                        return displayName;
+                }
             }
         }
         public override Bitmap Icon

@@ -3,7 +3,7 @@
   <FormatVersion>1.0</FormatVersion>
   <Id>42694435-9FCC-43C0-AC27-2FB09D8B6FDF</Id>
   <Name>Counter</Name>
-  <DisplayName>ToolTip_DrawingToolCounter</DisplayName>
+  <DisplayName>DrawingName_Counter</DisplayName>
   <Icon>cadence</Icon>
   <DrawingClass>DrawingCounter</DrawingClass>
   <Attached>false</Attached>
