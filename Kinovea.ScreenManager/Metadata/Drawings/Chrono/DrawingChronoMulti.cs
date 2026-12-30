@@ -248,7 +248,6 @@ namespace Kinovea.ScreenManager
             mnuDeleteSection.Click += mnuDeleteSection_Click;
             mnuDeleteTimes.Click += mnuDeleteTimes_Click;
 
-
             // Options
             mnuOptions.Image = Properties.Resources.equalizer;
             mnuShowLabel.Image = Properties.Drawings.label;

@@ -4539,7 +4539,9 @@ namespace Kinovea.ScreenManager
 
             // FIXME: some drawings use the ContextMenu property and others have a GetContextMenu function.
             // Generalize the usage of the function, it gives more room in the implementation.
-            if (drawing is DrawingChronoMulti)
+            if (drawing is DrawingChrono)
+                extraMenu = ((DrawingChrono)drawing).GetContextMenu(currentTimestamp);
+            else if (drawing is DrawingChronoMulti)
                 extraMenu = ((DrawingChronoMulti)drawing).GetContextMenu(currentTimestamp);
             else if (drawing is DrawingCounter)
                 extraMenu = ((DrawingCounter)drawing).GetContextMenu(currentTimestamp);

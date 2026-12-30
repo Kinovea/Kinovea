@@ -89,31 +89,7 @@ namespace Kinovea.ScreenManager
         {
             get
             {
-                List<ToolStripItem> contextMenu = new List<ToolStripItem>();
-                ReloadMenusCulture();
-
-                if (styleData.Clock)
-                {
-                    contextMenu.AddRange(new ToolStripItem[] {
-                    mnuVisibility,
-                    mnuMarkOrigin,
-                    mnuShowLabel
-                });
-                }
-                else
-                {
-                    contextMenu.AddRange(new ToolStripItem[] {
-                    mnuVisibility,
-                    mnuStart,
-                    mnuStop,
-                    mnuDeleteSection,
-                    mnuShowLabel,
-                });
-                }
-
-                mnuShowLabel.Checked = showLabel;
-
-                return contextMenu;
+                throw new InvalidProgramException();
             }
         }
 
@@ -151,10 +127,13 @@ namespace Kinovea.ScreenManager
         private ToolStripMenuItem mnuShowBefore = new ToolStripMenuItem();
         private ToolStripMenuItem mnuHideAfter = new ToolStripMenuItem();
         private ToolStripMenuItem mnuShowAfter = new ToolStripMenuItem();
+
+        private ToolStripMenuItem mnuAction = new ToolStripMenuItem();
         private ToolStripMenuItem mnuStart = new ToolStripMenuItem();
         private ToolStripMenuItem mnuStop = new ToolStripMenuItem();
-        private ToolStripMenuItem mnuDeleteSection = new ToolStripMenuItem();
+        private ToolStripMenuItem mnuDeleteTimes = new ToolStripMenuItem();
         private ToolStripMenuItem mnuMarkOrigin = new ToolStripMenuItem();
+
         private ToolStripMenuItem mnuShowLabel = new ToolStripMenuItem();
         #endregion
 
@@ -178,7 +157,9 @@ namespace Kinovea.ScreenManager
             styleData.Font = new Font("Arial", 16, FontStyle.Bold);
             styleData.Clock = false;
             if (preset == null)
+            {
                 preset = ToolManager.GetDefaultStyleElements("Chrono");
+            }
 
             styleElements = preset.Clone();
             BindStyle();
@@ -190,27 +171,26 @@ namespace Kinovea.ScreenManager
             infosFading.FadingFrames = allowedFramesOver;
             infosFading.UseDefault = false;
 
-            mnuVisibility.Image = Properties.Drawings.persistence;
+            InitializeMenus();
+        }
+
+        public DrawingChrono(XmlReader xmlReader, PointF scale, TimestampMapper timestampMapper, Metadata metadata)
+            : this(PointF.Empty, 0, 1, null)
+        {
+            ReadXml(xmlReader, scale, timestampMapper);
+        }
+        private void InitializeMenus()
+        {
+            // Visibility menus.
             mnuShowBefore.Image = Properties.Drawings.showbefore;
             mnuShowAfter.Image = Properties.Drawings.showafter;
             mnuHideBefore.Image = Properties.Drawings.hidebefore;
             mnuHideAfter.Image = Properties.Drawings.hideafter;
-            mnuShowLabel.Image = Properties.Drawings.label;
-            mnuStart.Image = Properties.Drawings.chronostart;
-            mnuStop.Image = Properties.Drawings.chronostop;
-            mnuDeleteSection.Image = Properties.Resources.bin_empty;
-            mnuMarkOrigin.Image = Properties.Resources.marker;
-
             mnuShowBefore.Click += MnuShowBefore_Click;
             mnuShowAfter.Click += MnuShowAfter_Click;
             mnuHideBefore.Click += MnuHideBefore_Click;
             mnuHideAfter.Click += MnuHideAfter_Click;
-            mnuStart.Click += mnuStart_Click;
-            mnuStop.Click += mnuStop_Click;
-            mnuDeleteSection.Click += mnuDeleteSection_Click;
-            mnuMarkOrigin.Click += mnuMarkOrigin_Click;
-            mnuShowLabel.Click += mnuShowLabel_Click;
-
+            mnuVisibility.Image = Properties.Drawings.persistence;
             mnuVisibility.DropDownItems.AddRange(new ToolStripItem[] {
                 mnuShowBefore,
                 mnuShowAfter,
@@ -218,12 +198,21 @@ namespace Kinovea.ScreenManager
                 mnuHideBefore,
                 mnuHideAfter
             });
-        }
 
-        public DrawingChrono(XmlReader xmlReader, PointF scale, TimestampMapper timestampMapper, Metadata metadata)
-            : this(PointF.Empty, 0, 1, null)
-        {
-            ReadXml(xmlReader, scale, timestampMapper);
+            // Action
+            mnuAction.Image = Properties.Resources.action;
+            mnuStart.Image = Properties.Drawings.chronostart;
+            mnuStop.Image = Properties.Drawings.chronostop;
+            mnuDeleteTimes.Image = Properties.Resources.bin_empty;
+            mnuMarkOrigin.Image = Properties.Resources.marker;
+            mnuStart.Click += mnuStart_Click;
+            mnuStop.Click += mnuStop_Click;
+            mnuDeleteTimes.Click += mnuDeleteSection_Click;
+            mnuMarkOrigin.Click += mnuMarkOrigin_Click;
+
+            // Options
+            mnuShowLabel.Image = Properties.Drawings.label;
+            mnuShowLabel.Click += mnuShowLabel_Click;
         }
         #endregion
 
@@ -534,32 +523,30 @@ namespace Kinovea.ScreenManager
             //
             // Current approach: respect.
             // The rationale is that we can't really do a proper overwrite just with the shortcut anyway,
-            // we can't move the start further for example, as it's a combo start/stop command, when we are on the live section
-            // we don't know if the user wants to push the start or pull the end.
+            // we can't move the start further for example, as it's a combo start/stop command,
+            // when we are within the live section we don't know if the user wants to push the start or pull the end.
             if (startCountingTimestamp == long.MaxValue)
             {
-                // There is no section yet.
+                // There is no section yet: start one now.
                 CaptureMemento(SerializationFilter.Core);
                 startCountingTimestamp = timestamp;
             }
             else if (timestamp < startCountingTimestamp)
             {
-                // We already have a live section in the future.
+                // We are before the start: do nothing.
+                return;
+            }
+            else if (stopCountingTimestamp != long.MaxValue)
+            {
+                // The section already has an ending: do nothing.
+                // Simplest and most conservative approach.
                 return;
             }
             else
             {
-                // We are on the live section.
-                if (stopCountingTimestamp != long.MaxValue)
-                {
-                    // We already have an ending.
-                    return;
-                }
-                else
-                {
-                    CaptureMemento(SerializationFilter.Core);
-                    stopCountingTimestamp = timestamp;
-                }
+                // The section is opened: close it now.
+                CaptureMemento(SerializationFilter.Core);
+                stopCountingTimestamp = timestamp;
             }
         }
 
@@ -577,17 +564,58 @@ namespace Kinovea.ScreenManager
 
         #region Tool-specific context menu
 
+        /// <summary>
+        /// Get the context menu.
+        /// </summary>
+        public List<ToolStripItem> GetContextMenu(long timestamp)
+        {
+            List<ToolStripItem> contextMenu = new List<ToolStripItem>();
+            ReloadMenusCulture();
+
+            mnuAction.DropDownItems.Clear();
+
+            if (styleData.Clock)
+            {
+                mnuAction.DropDownItems.AddRange(new ToolStripItem[] {
+                    mnuMarkOrigin,
+                });
+            }
+            else
+            {
+                mnuAction.DropDownItems.AddRange(new ToolStripItem[] {
+                    mnuStart,
+                    mnuStop,
+                    new ToolStripSeparator(),
+                    mnuDeleteTimes,
+                });
+            }
+
+            contextMenu.AddRange(new ToolStripItem[] {
+                mnuVisibility,
+                mnuAction,
+                mnuShowLabel,
+            });
+
+            return contextMenu;
+        }
+
         private void ReloadMenusCulture()
         {
+            // Visibility
             mnuVisibility.Text = ScreenManagerLang.Generic_Visibility;
             mnuHideBefore.Text = ScreenManagerLang.mnuHideBefore;
             mnuShowBefore.Text = ScreenManagerLang.mnuShowBefore;
             mnuHideAfter.Text = ScreenManagerLang.mnuHideAfter;
             mnuShowAfter.Text = ScreenManagerLang.mnuShowAfter;
+
+            // Action
+            mnuAction.Text = ScreenManagerLang.mnuAction;
             mnuStart.Text = ScreenManagerLang.mnuChronoStart;
             mnuStop.Text = ScreenManagerLang.mnuChronoStop;
-            mnuDeleteSection.Text = ScreenManagerLang.mnuAction_Chrono_DeleteTimes;
+            mnuDeleteTimes.Text = ScreenManagerLang.mnuAction_Chrono_DeleteTimes;
             mnuMarkOrigin.Text = ScreenManagerLang.mnuMarkTimeAsOriginClock;
+            
+            // Options
             mnuShowLabel.Text = ScreenManagerLang.mnuShowLabel;
         }
 
