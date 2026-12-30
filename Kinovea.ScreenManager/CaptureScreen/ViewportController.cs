@@ -406,7 +406,7 @@ namespace Kinovea.ScreenManager
         {
             // No implementation needed.
         }
-        public void ConvertDrawing(AbstractDrawing drawing, string target)
+        public void DrawingCopyAs(AbstractDrawing drawing, string target)
         {
             // Not supported.
         }

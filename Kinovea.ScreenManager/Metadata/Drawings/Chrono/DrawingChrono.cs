@@ -144,11 +144,11 @@ namespace Kinovea.ScreenManager
         private ToolStripMenuItem mnuAction = new ToolStripMenuItem();
         private ToolStripMenuItem mnuStart = new ToolStripMenuItem();
         private ToolStripMenuItem mnuStop = new ToolStripMenuItem();
-        private ToolStripMenuItem mnuConvert = new ToolStripMenuItem();
         private ToolStripMenuItem mnuDeleteTimes = new ToolStripMenuItem();
         private ToolStripMenuItem mnuMarkOrigin = new ToolStripMenuItem();
 
         private ToolStripMenuItem mnuShowLabel = new ToolStripMenuItem();
+        private ToolStripMenuItem mnuCopyAsAdvanced = new ToolStripMenuItem();
         #endregion
 
         private static readonly log4net.ILog log = log4net.LogManager.GetLogger(System.Reflection.MethodBase.GetCurrentMethod().DeclaringType);
@@ -222,13 +222,15 @@ namespace Kinovea.ScreenManager
             mnuMarkOrigin.Image = Properties.Resources.marker;
             mnuStart.Click += mnuStart_Click;
             mnuStop.Click += mnuStop_Click;
-            mnuConvert.Click += mnuConvert_Click;
             mnuDeleteTimes.Click += mnuDeleteSection_Click;
             mnuMarkOrigin.Click += mnuMarkOrigin_Click;
 
             // Options
             mnuShowLabel.Image = Properties.Drawings.label;
             mnuShowLabel.Click += mnuShowLabel_Click;
+            
+            mnuCopyAsAdvanced.Image = Properties.Drawings.copy;
+            mnuCopyAsAdvanced.Click += mnuCopyAs_Click;
         }
         #endregion
 
@@ -602,8 +604,6 @@ namespace Kinovea.ScreenManager
                     mnuStart,
                     mnuStop,
                     new ToolStripSeparator(),
-                    mnuConvert,
-                    new ToolStripSeparator(),
                     mnuDeleteTimes,
                 });
             }
@@ -615,6 +615,11 @@ namespace Kinovea.ScreenManager
             });
 
             return contextMenu;
+        }
+
+        public ToolStripMenuItem GetCopyAsMenu()
+        {
+            return styleData.Clock ? null : mnuCopyAsAdvanced;
         }
 
         private void ReloadMenusCulture()
@@ -630,12 +635,13 @@ namespace Kinovea.ScreenManager
             mnuAction.Text = ScreenManagerLang.mnuAction;
             mnuStart.Text = ScreenManagerLang.mnuChronoStart;
             mnuStop.Text = ScreenManagerLang.mnuChronoStop;
-            mnuConvert.Text = "Duplicate as advanced stopwatch";
             mnuDeleteTimes.Text = ScreenManagerLang.mnuAction_Chrono_DeleteTimes;
             mnuMarkOrigin.Text = ScreenManagerLang.mnuMarkTimeAsOriginClock;
             
             // Options
             mnuShowLabel.Text = ScreenManagerLang.mnuShowLabel;
+            
+            mnuCopyAsAdvanced.Text = "Duplicate as advanced stopwatch";
         }
 
         private void MnuShowBefore_Click(object sender, EventArgs e)
@@ -699,9 +705,9 @@ namespace Kinovea.ScreenManager
             UpdateFramesMarkersFromMenu(sender);
         }
 
-        private void mnuConvert_Click(object sender, EventArgs e)
+        private void mnuCopyAs_Click(object sender, EventArgs e)
         {
-            ConvertDrawingFromMenu(sender, this, "ChronoMulti");
+            CopyAsFromMenu(sender, this, "ChronoMulti");
         }
 
         private void mnuDeleteSection_Click(object sender, EventArgs e)

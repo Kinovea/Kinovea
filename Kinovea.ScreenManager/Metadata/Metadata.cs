@@ -1311,16 +1311,16 @@ namespace Kinovea.ScreenManager
                 trackabilityManager.RemovePoint(trackable, key);
         }
 
-        public void ConvertDrawing(AbstractDrawing drawing, string target)
+        public void DrawingCopyAs(AbstractDrawing drawing, string target)
         {
             if (drawing == null || target == null)
                 return;
 
             if (drawing is DrawingChrono)
-                ConvertChrono(drawing, target);
+                ChronoCopyAs(drawing, target);
         }
 
-        private void ConvertChrono(AbstractDrawing drawing, string target)
+        private void ChronoCopyAs(AbstractDrawing drawing, string target)
         {
             // We only support conversion to advanced chronometer for now.
             if (target != "ChronoMulti")

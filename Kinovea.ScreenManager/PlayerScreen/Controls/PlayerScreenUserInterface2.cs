@@ -4480,6 +4480,18 @@ namespace Kinovea.ScreenManager
             {
                 popMenuDrawings.Items.Add(mnuCutDrawing);
                 popMenuDrawings.Items.Add(mnuCopyDrawing);
+
+                if (drawing is DrawingChrono)
+                {
+                    // Special menu to duplicate as advanced chrono.
+                    ToolStripMenuItem copyAs = ((DrawingChrono)drawing).GetCopyAsMenu();
+                    if (copyAs != null)
+                    {
+                        copyAs.Tag = this;
+                        popMenuDrawings.Items.Add(copyAs);
+                    }
+                }
+
                 popMenuDrawings.Items.Add(mnuSepDrawing3);
             }
         }
@@ -6301,9 +6313,9 @@ namespace Kinovea.ScreenManager
             }
         }
         
-        public void ConvertDrawing(AbstractDrawing drawing, string target)
+        public void DrawingCopyAs(AbstractDrawing drawing, string target)
         {
-            m_FrameServer.Metadata.ConvertDrawing(drawing, target);
+            m_FrameServer.Metadata.DrawingCopyAs(drawing, target);
         }
 
         #endregion

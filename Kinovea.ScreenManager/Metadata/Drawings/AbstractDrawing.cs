@@ -247,14 +247,14 @@ namespace Kinovea.ScreenManager
                 host.InitializeEndFromMenu(cancelLastPoint);
         }
 
-        public static void ConvertDrawingFromMenu(object sender, AbstractDrawing drawing, string target)
+        public static void CopyAsFromMenu(object sender, AbstractDrawing drawing, string target)
         {
             ToolStripMenuItem tsmi = sender as ToolStripMenuItem;
             if (tsmi == null)
                 return;
             IDrawingHostView host = tsmi.Tag as IDrawingHostView;
             if (host != null)
-                host.ConvertDrawing(drawing, target);
+                host.DrawingCopyAs(drawing, target);
         }
 
         public void AfterCopy()
