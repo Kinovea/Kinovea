@@ -474,7 +474,6 @@ namespace Kinovea.ScreenManager
         private ToolStripButton btnAddKeyFrame;
         private ToolStripButton btnToggleSidePanel;
         private ToolStripButton btnToggleKinematicsPanel;
-        private ToolStripButton btnToolPresets;
         private InfobarPlayer infobar = new InfobarPlayer();
         private bool isSidePanelVisible;
         private SidePanelKeyframes sidePanelKeyframes = new SidePanelKeyframes();
@@ -1261,13 +1260,6 @@ namespace Kinovea.ScreenManager
             importer.Import("player.xml", drawingToolbarPresenter, drawingTool_Click);
 
             drawingToolbarPresenter.AddToolButton(ToolManager.Tools["Magnifier"], btnMagnifier_Click);
-
-            // Special button: Tool presets
-            btnToolPresets = CreateToolButton();
-            btnToolPresets.Image = Resources.SwatchIcon3;
-            btnToolPresets.Click += btnColorProfile_Click;
-            btnToolPresets.ToolTipText = ScreenManagerLang.ToolTip_ColorProfile;
-            //drawingToolbarPresenter.AddSpecialButton(btnToolPresets);
 
             stripDrawingTools.Left = 3;
         }
@@ -3942,7 +3934,6 @@ namespace Kinovea.ScreenManager
             btnAddKeyFrame.ToolTipText = ScreenManagerLang.ToolTip_AddKeyframe;
             btnToggleSidePanel.ToolTipText = ScreenManagerLang.ToolTip_ShowComments;
             btnToggleKinematicsPanel.ToolTipText = ScreenManagerLang.ToolTip_ShowKinematicsPanel;
-            btnToolPresets.ToolTipText = ScreenManagerLang.ToolTip_ColorProfile;
         }
         #endregion
 
