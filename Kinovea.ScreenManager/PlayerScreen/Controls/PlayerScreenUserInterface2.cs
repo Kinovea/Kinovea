@@ -6300,6 +6300,12 @@ namespace Kinovea.ScreenManager
                     DrawingDeleting(this, new DrawingEventArgs(drawing, managerId));
             }
         }
+        
+        public void ConvertDrawing(AbstractDrawing drawing, string target)
+        {
+            m_FrameServer.Metadata.ConvertDrawing(drawing, target);
+        }
+
         #endregion
 
         #region Trajectory tool menus

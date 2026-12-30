@@ -204,6 +204,26 @@ namespace Kinovea.ScreenManager
             ReadXml(xmlReader, scale, timestampMapper);
         }
 
+        public void FromChrono(DrawingChrono source)
+        {
+            visibleTimestamp = source.VisibleStart;
+            invisibleTimestamp = source.VisibleStop;
+
+            // Create a section from the original.
+            long start = source.TimeStart;
+            long stop = source.TimeStop;
+            if (start != long.MaxValue)
+            {
+                InsertSection(new VideoSection(start, stop));
+            }
+
+            // Copy style.
+            StyleElementColor color = style.Elements["color"] as StyleElementColor;
+            color.Value = source.Color;
+            StyleElementFontSize fontSize = style.Elements["font size"] as StyleElementFontSize;
+            fontSize.Value = (int)(source.Font.Size);
+        }
+
         private void InitializeMenus()
         {
             // Visibility menus.

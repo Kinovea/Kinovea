@@ -74,6 +74,11 @@ namespace Kinovea.ScreenManager
         {
             get { return styleData.GetBackgroundColor(); }
         }
+        public Font Font
+        {
+            get { return styleData.Font; }
+        }
+
         public override InfosFading  InfosFading
         {
             // Fading is not modifiable from outside for chrono.
@@ -100,6 +105,14 @@ namespace Kinovea.ScreenManager
         public long TimeStop
         {
             get { return stopCountingTimestamp; }
+        }
+        public long VisibleStart
+        {
+            get { return visibleTimestamp; }
+        }
+        public long VisibleStop
+        {
+            get { return invisibleTimestamp; }
         }
         #endregion
 
@@ -131,6 +144,7 @@ namespace Kinovea.ScreenManager
         private ToolStripMenuItem mnuAction = new ToolStripMenuItem();
         private ToolStripMenuItem mnuStart = new ToolStripMenuItem();
         private ToolStripMenuItem mnuStop = new ToolStripMenuItem();
+        private ToolStripMenuItem mnuConvert = new ToolStripMenuItem();
         private ToolStripMenuItem mnuDeleteTimes = new ToolStripMenuItem();
         private ToolStripMenuItem mnuMarkOrigin = new ToolStripMenuItem();
 
@@ -203,10 +217,12 @@ namespace Kinovea.ScreenManager
             mnuAction.Image = Properties.Resources.action;
             mnuStart.Image = Properties.Drawings.chronostart;
             mnuStop.Image = Properties.Drawings.chronostop;
+            
             mnuDeleteTimes.Image = Properties.Resources.bin_empty;
             mnuMarkOrigin.Image = Properties.Resources.marker;
             mnuStart.Click += mnuStart_Click;
             mnuStop.Click += mnuStop_Click;
+            mnuConvert.Click += mnuConvert_Click;
             mnuDeleteTimes.Click += mnuDeleteSection_Click;
             mnuMarkOrigin.Click += mnuMarkOrigin_Click;
 
@@ -586,6 +602,8 @@ namespace Kinovea.ScreenManager
                     mnuStart,
                     mnuStop,
                     new ToolStripSeparator(),
+                    mnuConvert,
+                    new ToolStripSeparator(),
                     mnuDeleteTimes,
                 });
             }
@@ -612,6 +630,7 @@ namespace Kinovea.ScreenManager
             mnuAction.Text = ScreenManagerLang.mnuAction;
             mnuStart.Text = ScreenManagerLang.mnuChronoStart;
             mnuStop.Text = ScreenManagerLang.mnuChronoStop;
+            mnuConvert.Text = "Duplicate as advanced stopwatch";
             mnuDeleteTimes.Text = ScreenManagerLang.mnuAction_Chrono_DeleteTimes;
             mnuMarkOrigin.Text = ScreenManagerLang.mnuMarkTimeAsOriginClock;
             
@@ -678,6 +697,11 @@ namespace Kinovea.ScreenManager
 
             InvalidateFromMenu(sender);
             UpdateFramesMarkersFromMenu(sender);
+        }
+
+        private void mnuConvert_Click(object sender, EventArgs e)
+        {
+            ConvertDrawingFromMenu(sender, this, "ChronoMulti");
         }
 
         private void mnuDeleteSection_Click(object sender, EventArgs e)

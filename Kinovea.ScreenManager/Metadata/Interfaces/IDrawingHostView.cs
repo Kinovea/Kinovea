@@ -15,5 +15,6 @@ namespace Kinovea.ScreenManager
         void InvalidateFromMenu();
         void InitializeEndFromMenu(bool cancelLastPoint);
         void UpdateFramesMarkers();
+        void ConvertDrawing(AbstractDrawing drawing, string target);
     }
 }

@@ -1310,6 +1310,55 @@ namespace Kinovea.ScreenManager
             if (trackable != null)
                 trackabilityManager.RemovePoint(trackable, key);
         }
+
+        public void ConvertDrawing(AbstractDrawing drawing, string target)
+        {
+            if (drawing == null || target == null)
+                return;
+
+            if (drawing is DrawingChrono)
+                ConvertChrono(drawing, target);
+        }
+
+        private void ConvertChrono(AbstractDrawing drawing, string target)
+        {
+            // We only support conversion to advanced chronometer for now.
+            if (target != "ChronoMulti")
+                return;
+
+            // Verify the drawing is known.
+            DrawingChrono chrono = chronoManager.GetDrawing(drawing.Id) as DrawingChrono;
+            if (chrono == null)
+                return;
+
+            DrawingTool tool = ToolManager.Tools[target] as DrawingTool;
+            if (tool == null)
+                return;
+
+            // Create a new drawing of the target type.
+            PointF p = chrono.GetCopyPoint();
+            long visibleStart = chrono.VisibleStart;
+            AbstractDrawing newDrawing = tool.GetNewDrawing(
+                p.Translate(20, 20), 
+                visibleStart,
+                averageTimeStampsPerFrame,
+                imageTransform);
+
+            // Copy the data from the old one.
+            DrawingChronoMulti chronoMulti = newDrawing as DrawingChronoMulti;
+            chronoMulti.FromChrono(chrono);
+
+            // Add with undo support.
+            HistoryMementoAddDrawing memento = new HistoryMementoAddDrawing(
+                this, 
+                chronoManager.Id, 
+                chronoMulti.Id, 
+                chronoMulti.ToolDisplayName);
+            AddChrono(chronoMulti);
+            memento.UpdateCommandName(chronoMulti.Name);
+            historyStack.PushNewCommand(memento);
+        }
+
         #endregion
 
         /// <summary>

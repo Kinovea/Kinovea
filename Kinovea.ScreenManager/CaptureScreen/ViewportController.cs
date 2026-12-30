@@ -379,7 +379,6 @@ namespace Kinovea.ScreenManager
         #region IDrawingHostView
         public long CurrentTimestamp
         {
-            //get { return 0; }
             get { return timestamp; }
         }
 
@@ -403,10 +402,13 @@ namespace Kinovea.ScreenManager
 
             metadataManipulator.InitializeEndFromMenu(cancelLastPoint);
         }
-
         public void UpdateFramesMarkers()
         {
             // No implementation needed.
+        }
+        public void ConvertDrawing(AbstractDrawing drawing, string target)
+        {
+            // Not supported.
         }
         #endregion
 
