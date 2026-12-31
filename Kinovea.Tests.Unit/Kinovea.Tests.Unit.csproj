@@ -15,6 +15,7 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <Compile Include="..\Kinovea.ScreenManager\Metadata\Drawings\PlanePlacement.cs" Link="Linked\PlanePlacement.cs" />
     <Compile Include="..\Kinovea.ScreenManager\Measurement\Kinematics\SpeedTimeline.cs" Link="Linked\SpeedTimeline.cs" />
     <Compile Include="..\Kinovea.ScreenManager\Measurement\Kinematics\KinematicsTrackSelection.cs" Link="Linked\KinematicsTrackSelection.cs" />
   </ItemGroup>

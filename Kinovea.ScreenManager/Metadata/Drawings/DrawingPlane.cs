@@ -641,6 +641,13 @@ namespace Kinovea.ScreenManager
         }
         #endregion
 
+        // Set the reference points before Scale and tracking run on insertion.
+        internal void InitializeCorners(PointF[] corners)
+        {
+            quadImage = new QuadrilateralF(corners[0], corners[1], corners[2], corners[3]);
+            initialized = true;
+        }
+
         #region IScalable implementation
         public void Scale(Size imageSize)
         {
