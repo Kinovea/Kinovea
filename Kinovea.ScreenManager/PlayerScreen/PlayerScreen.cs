@@ -46,11 +46,11 @@ namespace Kinovea.ScreenManager
         public event EventHandler PlayStarted;
         public event EventHandler PauseAsked;
         public event EventHandler<EventArgs<bool>> SelectionChanged;
-        public event EventHandler KVAImported;
         public event EventHandler<EventArgs<Bitmap>> ImageChanged;
+        public event EventHandler KVAImported;
         public event EventHandler FilterExited;
+        public event EventHandler TrackListChanged;
         public event EventHandler ResetAsked;
-        public event EventHandler DrawingAdded;
         #endregion
 
         #region Properties
@@ -462,14 +462,15 @@ namespace Kinovea.ScreenManager
             view.ExportVideoSlideshowAsked+= (s, e) => ExportVideo(VideoExportFormat.VideoSlideShow);
             view.ExportVideoWithPausesAsked += (s, e) => ExportVideo(VideoExportFormat.VideoWithPauses);
 
-            // Just for the magnifier. Remove as soon as possible when the adding of the magnifier is handled in Metadata.
-            view.TrackableDrawingAdded += (s, e) => AddTrackableDrawing(e.TrackableDrawing);
-            
             // Delegates implemented here but used by the view.
             view.ToggleTrackingCommand = new ToggleCommand(ToggleTracking, IsTracking);
 
             frameServer.Metadata.TrackableDrawingAdded += (s, e) => AddTrackableDrawing(e.Value);
             frameServer.Metadata.CameraCalibrationAsked += (s, e) => ShowCameraCalibration();
+            frameServer.Metadata.TrackListChanged += (s, e) => TrackListChanged?.Invoke(this, EventArgs.Empty);
+
+            // Remove as soon as possible when the adding of the magnifier is handled in Metadata.
+            view.MagnifierAdded += (s, e) => AddTrackableDrawing(e.TrackableDrawing);
         }
 
         #region General events handlers
@@ -548,9 +549,7 @@ namespace Kinovea.ScreenManager
 
         public void View_KVAImported(object sender, EventArgs e)
         {
-            if (KVAImported != null)
-                KVAImported(this, EventArgs.Empty);
-
+            KVAImported?.Invoke(this, EventArgs.Empty);
             HighSpeedFactorChanged?.Invoke(this, EventArgs.Empty);
         }
 
@@ -624,7 +623,6 @@ namespace Kinovea.ScreenManager
             exporter.Export(format, this, null, null);
         }
         #endregion
-
 
         #region AbstractScreen Implementation
         public override void DisplayAsActiveScreen(bool _bActive)
@@ -1074,6 +1072,10 @@ namespace Kinovea.ScreenManager
             memento.UpdateCommandName(drawing.Name);
             historyStack.PushNewCommand(memento);
         }
+
+        /// <summary>
+        /// Add a tracker for the drawing in the trackability manager.
+        /// </summary>
         private void AddTrackableDrawing(ITrackable trackableDrawing)
         {
             frameServer.Metadata.TrackabilityManager.Add(trackableDrawing, frameServer.VideoReader.Current.Timestamp);
@@ -1113,18 +1115,5 @@ namespace Kinovea.ScreenManager
             
             return trackableDrawing;
         }
-        
-        /// <summary>
-        /// Track trackable drawings in the current frame.
-        /// This updates the trackable points coordinates to the current frame.
-        /// </summary>
-        //private void TrackDrawings(VideoFrame frameToUse)
-        //{
-        //    //VideoFrame frame = frameToUse ?? frameServer.VideoReader.Current;
-        //    //if (frame.Image == null)
-        //    //    return;
-
-        //    //frameServer.Metadata.TrackabilityManager.Track(frame);
-        //}
     }
 }

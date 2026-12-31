@@ -1015,6 +1015,10 @@ namespace Kinovea.ScreenManager
         {
             OrganizeMenus();
         }
+        private void Player_TrackListChanged(object sender, EventArgs e)
+        {
+            OrganizeMenus();
+        }
         private void Player_ResetAsked(object sender, EventArgs e)
         {
             // A screen was reset. (ex: a video was reloded in place).
@@ -1612,9 +1616,12 @@ namespace Kinovea.ScreenManager
             mnuRotation270.Checked = screen.ImageRotation == ImageRotation.Rotate270;
         }
         
+        /// <summary>
+        /// Rebuild the stabilization menu based on the available tracks.
+        /// This should be called when the track count changes.
+        /// </summary>
         private void ConfigureImageStabilizationMenus(AbstractScreen screen)
         {
-
             bool canStabilize = screen != null && screen.Full && screen is PlayerScreen && ((PlayerScreen)screen).FrameServer.VideoReader.CanStabilize;
             mnuStabilization.Enabled = canStabilize;
             if (!canStabilize)
@@ -1625,6 +1632,7 @@ namespace Kinovea.ScreenManager
 
             // Add available tracks to the sub-menu.
             var metadata = ((PlayerScreen)screen).FrameServer.Metadata;
+            Guid currentStabilizationTrack = metadata.StabilizationTrack;
             bool found = false;
             foreach (var track in metadata.Tracks())
             {
@@ -1635,7 +1643,7 @@ namespace Kinovea.ScreenManager
                 mnuStabilizationTrack.Click += mnuStabilizationTrack_OnClick;
                 mnuStabilizationTrack.MergeAction = MergeAction.Append;
 
-                if (metadata.StabilizationTrack == track.Id)
+                if (track.Id == currentStabilizationTrack)
                 {
                     mnuStabilizationTrack.Checked = true;
                     found = true;
@@ -3638,6 +3646,7 @@ namespace Kinovea.ScreenManager
             screen.SelectionChanged += Player_SelectionChanged;
             screen.KVAImported += Player_KVAImported;
             screen.FilterExited += Player_FilterExited;
+            screen.TrackListChanged += Player_TrackListChanged;
             screen.ResetAsked += Player_ResetAsked;
         }
         private void AddCaptureScreenEventHandlers(CaptureScreen screen)
@@ -3664,6 +3673,7 @@ namespace Kinovea.ScreenManager
             screen.SelectionChanged -= Player_SelectionChanged;
             screen.KVAImported -= Player_KVAImported;
             screen.FilterExited -= Player_FilterExited;
+            screen.TrackListChanged -= Player_TrackListChanged;
             screen.ResetAsked -= Player_ResetAsked;
         }
         private void RemoveCaptureScreenEventHandlers(CaptureScreen screen)

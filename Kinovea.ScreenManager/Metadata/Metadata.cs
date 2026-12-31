@@ -61,6 +61,7 @@ namespace Kinovea.ScreenManager
         public EventHandler MultiDrawingItemDeleted;
         public EventHandler CameraCalibrationAsked;
         public EventHandler VideoFilterModified;
+        public EventHandler TrackListChanged;
         #endregion
 
         #region Properties
@@ -1159,9 +1160,9 @@ namespace Kinovea.ScreenManager
             }
 
             DrawingAdded?.Invoke(this, new DrawingEventArgs(track, trackManager.Id));
+            TrackListChanged?.Invoke(this, EventArgs.Empty);
 
             SelectDrawing(track, trackManager);
-            //DrawingSelected?.Invoke(this, new DrawingEventArgs(track, trackManager.Id));
         }
 
         /// <summary>
@@ -1228,6 +1229,9 @@ namespace Kinovea.ScreenManager
             DeselectAll();
 
             DrawingDeleted?.Invoke(this, new EventArgs<Guid>(drawingId));
+
+            if (drawing is DrawingTrack)
+                TrackListChanged?.Invoke(this, EventArgs.Empty);
         }
 
         public void DeleteMultiDrawingItem(AbstractMultiDrawing manager, Guid itemId)

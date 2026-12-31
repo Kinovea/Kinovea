@@ -87,7 +87,7 @@ namespace Kinovea.ScreenManager
         public event EventHandler<DrawingEventArgs> DrawingDeleting;
         public event EventHandler<MultiDrawingItemEventArgs> MultiDrawingItemAdding;
         public event EventHandler<MultiDrawingItemEventArgs> MultiDrawingItemDeleting;
-        public event EventHandler<TrackableDrawingEventArgs> TrackableDrawingAdded;
+        public event EventHandler<TrackableDrawingEventArgs> MagnifierAdded;
         public event EventHandler<EventArgs<HotkeyCommand>> DualCommandReceived;
         
         public event EventHandler ExportImageAsked;
@@ -5890,10 +5890,7 @@ namespace Kinovea.ScreenManager
                     ResetZoom(false);
                     m_FrameServer.Metadata.Magnifier.Mode = MagnifierMode.Initializing;
                     SetCursor(cursorManager.GetManipulationCursorMagnifier());
-
-                    if (TrackableDrawingAdded != null)
-                        TrackableDrawingAdded(this, new TrackableDrawingEventArgs(m_FrameServer.Metadata.Magnifier as ITrackable));
-
+                    MagnifierAdded?.Invoke(this, new TrackableDrawingEventArgs(m_FrameServer.Metadata.Magnifier as ITrackable));
                     break;
                 }
                 case MagnifierMode.Initializing:
