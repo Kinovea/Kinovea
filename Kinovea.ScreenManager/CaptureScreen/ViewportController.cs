@@ -391,24 +391,25 @@ namespace Kinovea.ScreenManager
         {
             Refresh();
         }
-        public void InvalidateFromMenu()
+        public void InvalidateFromDrawing()
         {
             DoInvalidate();
         }
-        public void InitializeEndFromMenu(bool cancelLastPoint)
+        public void InitializationCompleted(bool cancelLastPoint)
         {
             if (metadataManipulator == null)
                 return;
 
-            metadataManipulator.InitializeEndFromMenu(cancelLastPoint);
+            metadataManipulator.InitializationCompleted(cancelLastPoint);
         }
-        public void UpdateFramesMarkers()
+        public void UpdateFrameMarkers()
         {
-            // No implementation needed.
+        }
+        public void TrackTrimmed(DrawingTrack track)
+        {
         }
         public void DrawingCopyAs(AbstractDrawing drawing, string target)
         {
-            // Not supported.
         }
         #endregion
 

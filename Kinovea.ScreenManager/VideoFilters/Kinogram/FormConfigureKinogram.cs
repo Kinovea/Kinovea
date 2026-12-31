@@ -192,7 +192,7 @@ namespace Kinovea.ScreenManager
             parameters.LabelColor = styleData.GetBackgroundColor();
             parameters.LabelSize = (int)styleData.Font.Size;
             kinogram.ConfigurationChanged(true);
-            hostView?.InvalidateFromMenu();
+            hostView?.InvalidateFromDrawing();
         }
         #endregion
 

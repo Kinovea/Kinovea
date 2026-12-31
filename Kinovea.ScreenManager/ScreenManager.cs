@@ -1017,8 +1017,29 @@ namespace Kinovea.ScreenManager
         }
         private void Player_TrackListChanged(object sender, EventArgs e)
         {
-            OrganizeMenus();
+            // Rebuild stabilization menu.
+            RebuildImageStabilizationMenus(sender as AbstractScreen);
         }
+        private void Player_DrawingNameOrStyleModified(object sender, DrawingEventArgs e)
+        {
+            // A drawing name or style was modified.
+            // If it's a track we may need to update the stabilization menu.
+            if (e.Drawing != null && e.Drawing is DrawingTrack)
+            {
+                foreach (ToolStripItem item in mnuStabilization.DropDownItems)
+                {
+                    if (item is ToolStripMenuItem menuItem && menuItem.Tag is Guid trackId)
+                    {
+                        if (trackId == e.Drawing.Id)
+                        {
+                            menuItem.Text = e.Drawing.Name;
+                            break;
+                        }
+                    }
+                }
+            }
+        }
+
         private void Player_ResetAsked(object sender, EventArgs e)
         {
             // A screen was reset. (ex: a video was reloded in place).
@@ -1251,14 +1272,14 @@ namespace Kinovea.ScreenManager
                         ConfigureImageFormatMenus(activeScreen);
                         ConfigureImageRotationMenus(activeScreen);
                         ConfigureImageDemosaicingMenus(activeScreen);
-                        ConfigureImageStabilizationMenus(activeScreen);
+                        RebuildImageStabilizationMenus(activeScreen);
                     }
                     else
                     {
                         ConfigureImageFormatMenus(null);
                         ConfigureImageRotationMenus(null);
                         ConfigureImageDemosaicingMenus(null);
-                        ConfigureImageStabilizationMenus(null);
+                        RebuildImageStabilizationMenus(null);
                     }
 
                     // Video
@@ -1314,7 +1335,7 @@ namespace Kinovea.ScreenManager
                     ConfigureImageFormatMenus(activeScreen);
                     ConfigureImageRotationMenus(activeScreen);
                     ConfigureImageDemosaicingMenus(activeScreen);
-                    ConfigureImageStabilizationMenus(activeScreen);
+                    RebuildImageStabilizationMenus(activeScreen);
 
                     // Video
                     ConfigureVideoFilterMenus(null);
@@ -1378,7 +1399,7 @@ namespace Kinovea.ScreenManager
                 ConfigureImageFormatMenus(null);
                 ConfigureImageRotationMenus(null);
                 ConfigureImageDemosaicingMenus(null);
-                ConfigureImageStabilizationMenus(null);
+                RebuildImageStabilizationMenus(null);
 
                 // Video
                 ConfigureVideoFilterMenus(null);
@@ -1620,14 +1641,23 @@ namespace Kinovea.ScreenManager
         /// Rebuild the stabilization menu based on the available tracks.
         /// This should be called when the track count changes.
         /// </summary>
-        private void ConfigureImageStabilizationMenus(AbstractScreen screen)
+        private void RebuildImageStabilizationMenus(AbstractScreen screen)
         {
-            bool canStabilize = screen != null && screen.Full && screen is PlayerScreen && ((PlayerScreen)screen).FrameServer.VideoReader.CanStabilize;
+            if (screen == null || !screen.Full || !(screen is PlayerScreen))
+            {
+                mnuStabilization.Enabled = false;
+                return;
+            }
+
+            PlayerScreen playerScreen = screen as PlayerScreen;
+            bool canStabilize = playerScreen.FrameServer.VideoReader.CanStabilize;
             mnuStabilization.Enabled = canStabilize;
             if (!canStabilize)
+            {
                 return;
+            }
 
-            // Rebuild the menu on the fly since it's dependent on the metadata content.
+            // Always rebuild the menu from scratch.
             mnuStabilization.DropDownItems.Clear();
 
             // Add available tracks to the sub-menu.
@@ -3647,8 +3677,10 @@ namespace Kinovea.ScreenManager
             screen.KVAImported += Player_KVAImported;
             screen.FilterExited += Player_FilterExited;
             screen.TrackListChanged += Player_TrackListChanged;
+            screen.DrawingNameOrStyleModified += Player_DrawingNameOrStyleModified;
             screen.ResetAsked += Player_ResetAsked;
         }
+
         private void AddCaptureScreenEventHandlers(CaptureScreen screen)
         {
             screen.CameraDiscoveryComplete += Capture_CameraDiscoveryComplete;

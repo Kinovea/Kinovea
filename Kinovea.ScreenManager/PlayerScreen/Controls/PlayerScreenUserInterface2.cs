@@ -85,6 +85,7 @@ namespace Kinovea.ScreenManager
         public event EventHandler<KeyframeEventArgs> KeyframeDeleting;
         public event EventHandler<DrawingEventArgs> DrawingAdding;
         public event EventHandler<DrawingEventArgs> DrawingDeleting;
+        public event EventHandler<DrawingEventArgs> DrawingNameOrStyleModified;
         public event EventHandler<MultiDrawingItemEventArgs> MultiDrawingItemAdding;
         public event EventHandler<MultiDrawingItemEventArgs> MultiDrawingItemDeleting;
         public event EventHandler<TrackableDrawingEventArgs> MagnifierAdded;
@@ -503,8 +504,8 @@ namespace Kinovea.ScreenManager
             m_FrameServer.Metadata.KeyframeModified += (s, e) => AfterKeyframeModified(e.KeyframeId);
             m_FrameServer.Metadata.KeyframeDeleted += (s, e) => AfterKeyframeDeleted();
             m_FrameServer.Metadata.DrawingAdded += (s, e) => AfterDrawingAdded(e.Drawing);
-            m_FrameServer.Metadata.DrawingModified += (s, e) => AfterDrawingModified(e.Drawing);
             m_FrameServer.Metadata.DrawingDeleted += (s, e) => AfterDrawingDeleted();
+            m_FrameServer.Metadata.DrawingModificationUndone += (s, e) => AfterDrawingModificationUndone(e.Drawing);
             m_FrameServer.Metadata.MultiDrawingItemAdded += (s, e) => AfterMultiDrawingItemAdded();
             m_FrameServer.Metadata.MultiDrawingItemDeleted += (s, e) => AfterMultiDrawingItemDeleted();
             m_FrameServer.Metadata.VideoFilterModified += (s, e) => AfterVideoFilterModified();
@@ -592,7 +593,7 @@ namespace Kinovea.ScreenManager
             sidePanelDrawing.ClearMetadata();
             sidePanelTracking.ClearMetadata();
             CollapseKeyframePanel(true);
-            UpdateFramesMarkers();
+            UpdateFrameMarkers();
             EnableDisableAllPlayingControls(true);
             EnableDisableDrawingTools(true);
             EnableDisableExportButtons(true);
@@ -1209,13 +1210,13 @@ namespace Kinovea.ScreenManager
             annotationPane.TabPages[1].Controls.Add(sidePanelDrawing);
             sidePanelDrawing.SetMetadata(m_FrameServer.Metadata);
             sidePanelDrawing.Dock = DockStyle.Fill;
-            sidePanelDrawing.DrawingModified += DrawingControl_DrawingUpdated;
+            sidePanelDrawing.DrawingModified += DrawingControl_DrawingModified;
 
             sidePanelTracking = new SidePanelTracking(this);
             annotationPane.TabPages[2].Controls.Add(sidePanelTracking);
             sidePanelTracking.SetMetadata(m_FrameServer.Metadata);
             sidePanelTracking.Dock = DockStyle.Fill;
-            sidePanelTracking.DrawingModified += DrawingControl_DrawingUpdated;
+            sidePanelTracking.DrawingModified += DrawingControl_DrawingModified;
 
             
             isSidePanelVisible = screenDescriptor == null ? false : screenDescriptor.SidePanelVisible;
@@ -1529,7 +1530,7 @@ namespace Kinovea.ScreenManager
             // a dual replay context.
             Loaded?.Invoke(this, EventArgs.Empty);
 
-            UpdateFramesMarkers();
+            UpdateFrameMarkers();
             ShowHideRenderingSurface(true);
             ResizeFinished();
             PresentFrame(currentTimestamp);
@@ -1922,10 +1923,17 @@ namespace Kinovea.ScreenManager
         /// <summary>
         /// Update the markers in the main timeline.
         /// </summary>
-        public void UpdateFramesMarkers()
+        public void UpdateFrameMarkers()
         {
             trkFrame.UpdateMetadata(m_FrameServer.Metadata);
         }
+
+        public void TrackTrimmed(DrawingTrack track)
+        {
+            // A track trimmed itself.
+            RefreshKinematicsPanel(track);
+        }
+
         private void ShowBorder(bool _bShow)
         {
             m_bShowImageBorder = _bShow;
@@ -1976,7 +1984,7 @@ namespace Kinovea.ScreenManager
             }
 
             DoInvalidate();
-            UpdateFramesMarkers();
+            UpdateFrameMarkers();
         }
 
         private void ChronometerSplit()
@@ -1991,7 +1999,7 @@ namespace Kinovea.ScreenManager
             }
 
             DoInvalidate();
-            UpdateFramesMarkers();
+            UpdateFrameMarkers();
         }
 
         private void CadenceBeat()
@@ -2006,7 +2014,7 @@ namespace Kinovea.ScreenManager
             }
 
             DoInvalidate();
-            UpdateFramesMarkers();
+            UpdateFrameMarkers();
         }
 
         private void StartAllTracking()
@@ -2530,7 +2538,7 @@ namespace Kinovea.ScreenManager
             m_FrameServer.Metadata.SelectionStart = workingZone.Start;
             m_FrameServer.Metadata.SelectionEnd = workingZone.End;
 
-            UpdateFramesMarkers();
+            UpdateFrameMarkers();
 
             OnPoke();
             RaiseSelectionChanged(true);
@@ -3435,7 +3443,7 @@ namespace Kinovea.ScreenManager
             }
 
             sidePanelTracking.UpdateContent();
-            UpdateFramesMarkers();
+            UpdateFrameMarkers();
 
             // If a track fails stop the playback immediately so the user can 
             // fix the problem without letting the tracking go rogue.
@@ -4077,8 +4085,7 @@ namespace Kinovea.ScreenManager
             if (!editingLabel)
             {
                 AbstractDrawing drawing = m_ActiveTool.GetNewDrawing(m_DescaledMouse, currentTimestamp, m_FrameServer.Metadata.AverageTimeStampsPerFrame, m_FrameServer.Metadata.ImageTransform);
-                if (DrawingAdding != null)
-                    DrawingAdding(this, new DrawingEventArgs(drawing, managerId));
+                DrawingAdding?.Invoke(this, new DrawingEventArgs(drawing, managerId, DrawingAction.Adding));
             }
         }
         private void AfterDrawingAdded(AbstractDrawing drawing)
@@ -4107,7 +4114,7 @@ namespace Kinovea.ScreenManager
             if (!m_FrameServer.Metadata.KVAImporting)
             {
                 m_FrameServer.Metadata.UpdateTrackPoint(m_FrameServer.CurrentImage);
-                UpdateFramesMarkers();
+                UpdateFrameMarkers();
                 RefreshImage();
 
                 // During KVA import the list is updated once at the end, in AfterKVAImported.
@@ -4117,17 +4124,14 @@ namespace Kinovea.ScreenManager
         }
 
         /// <summary>
-        /// A drawing was modified without user interaction (undo/redo).
+        /// A drawing modification was undone.
         /// </summary>
-        private void AfterDrawingModified(AbstractDrawing drawing)
+        private void AfterDrawingModificationUndone(AbstractDrawing drawing)
         {
             if (drawing == null)
                 return;
 
-            UpdateFramesMarkers();
-            RefreshImage();
-
-            // Update the side panel.
+            // Update the panels.
             // We don't really care if it's the same drawing or not.
             // This means that when the restored state is for another drawing 
             // that drawing will be pushed to the side panel. This feels natural 
@@ -4137,8 +4141,11 @@ namespace Kinovea.ScreenManager
             var managerId = metadata.FindManagerId(drawing);
             sidePanelDrawing.SetDrawing(drawing, managerId, drawingId);
             sidePanelTracking.SetDrawing(drawing, managerId, drawingId);
-
             RefreshKinematicsPanel(drawing);
+            DrawingNameOrStyleModified?.Invoke(this, new DrawingEventArgs(drawing, managerId, DrawingAction.Unknown));
+
+            UpdateFrameMarkers();
+            RefreshImage();
         }
         private void AfterVideoFilterModified()
         {
@@ -4167,7 +4174,7 @@ namespace Kinovea.ScreenManager
         {
             if (!m_FrameServer.Metadata.KVAImporting)
             {
-                UpdateFramesMarkers();
+                UpdateFrameMarkers();
                 RefreshImage();
             }
 
@@ -5173,13 +5180,13 @@ namespace Kinovea.ScreenManager
             // Only one repaint will be done.
             viewport.Invalidate();
         }
-        public void InvalidateFromMenu()
+        public void InvalidateFromDrawing()
         {
             ScreenActivated?.Invoke(this, EventArgs.Empty);
 
             DoInvalidate();
         }
-        public void InitializeEndFromMenu(bool cancelLastPoint)
+        public void InitializationCompleted(bool cancelLastPoint)
         {
             m_FrameServer.Metadata.InitializeEnd(cancelLastPoint);
         }
@@ -5319,7 +5326,7 @@ namespace Kinovea.ScreenManager
 
             ActivateKeyframe(currentTimestamp);
 
-            UpdateFramesMarkers();
+            UpdateFrameMarkers();
             DoInvalidate(); // Because of trajectories with keyframes labels.
         }
 
@@ -5459,7 +5466,7 @@ namespace Kinovea.ScreenManager
                 InitializeKeyframe(keyframe);
 
             OrganizeKeyframes();
-            UpdateFramesMarkers();
+            UpdateFrameMarkers();
 
             if (m_FrameServer.Metadata.Count == 1 && !m_bKeyframePanelCollapsedManual)
                 CollapseKeyframePanel(false);
@@ -5539,7 +5546,7 @@ namespace Kinovea.ScreenManager
         {
             m_iActiveKeyFrameIndex = m_FrameServer.Metadata.GetKeyframeIndex(currentTimestamp);
             OrganizeKeyframes();
-            UpdateFramesMarkers();
+            UpdateFrameMarkers();
             DoInvalidate();
         }
         public void UpdateKeyframes()
@@ -5670,7 +5677,7 @@ namespace Kinovea.ScreenManager
             m_FrameServer.Metadata.Keyframes.Sort();
             OrganizeKeyframes();
             ActivateKeyframe(currentTimestamp);
-            UpdateFramesMarkers();
+            UpdateFrameMarkers();
             DoInvalidate();
         }
 
@@ -5705,7 +5712,7 @@ namespace Kinovea.ScreenManager
         private void KeyframeControl_KeyframeUpdated(object sender, EventArgs<Guid> e)
         {
             UpdateKeyframeBox(e.Value);
-            UpdateFramesMarkers();
+            UpdateFrameMarkers();
             m_FrameServer.Metadata.UpdateTrajectoriesForKeyframes();
 
             Invalidate();
@@ -5723,7 +5730,7 @@ namespace Kinovea.ScreenManager
         /// A drawing was modified from the style tab or tracking tab of the annotation pane.
         /// Update the preset and the drawing on the screen.
         /// </summary>
-        private void DrawingControl_DrawingUpdated(object sender, DrawingEventArgs e)
+        private void DrawingControl_DrawingModified(object sender, DrawingEventArgs e)
         {
             // Sanity check (should be invalid program if fails).
             if (!(e.Drawing is IDecorable))
@@ -5736,30 +5743,30 @@ namespace Kinovea.ScreenManager
                 // Auto save the drawing style as the new preset (for this drawing tool).
                 ToolManager.SetToolStyleFromDrawing(e.Drawing, ((IDecorable)e.Drawing).StyleElements);
                 ToolManager.SavePresets();
-
-                // Possibly update cursor color.
-                UpdateCursor();
-
-                if (e.Drawing is DrawingTrack)
+                
+                if (e.DrawingAction == DrawingAction.NameChanged)
                 {
-                    // Synchronize with the tracking panel.
                     sidePanelTracking.UpdateName();
-
-                    // Update track color in main navbar.
-                    UpdateFramesMarkers();
+                }
+                else if (e.DrawingAction == DrawingAction.StyleChanged)
+                {
+                    UpdateCursor();
+                    UpdateFrameMarkers();
                 }
             }
             else if (sender == sidePanelTracking)
             {
-                if (e.DrawingAction == DrawingAction.StateChanged)
+                if (e.DrawingAction == DrawingAction.NameChanged)
                 {
-                    // Synchronize with the style panel.
                     sidePanelDrawing.UpdateName();
-
-                    // Update track length in main navbar.
-                    UpdateFramesMarkers();
                 }
-                else if (e.DrawingAction == DrawingAction.Resized || e.DrawingAction == DrawingAction.TrackingParametersChanged)
+                else if (e.DrawingAction == DrawingAction.DataChanged)
+                {
+                    // Update track length in main navbar.
+                    UpdateFrameMarkers();
+                }
+                else if (e.DrawingAction == DrawingAction.Resized || 
+                         e.DrawingAction == DrawingAction.TrackingParametersChanged)
                 {
                     // Auto save the tracking parameters as the new preset.
                     if (e.Drawing is DrawingTrack)
@@ -5777,14 +5784,22 @@ namespace Kinovea.ScreenManager
                 }
             }
 
-            // Kinematics panel: name, color or data change.
-            // Skip the events raised for every mouse move while dragging in the mini viewport,
+            // Raise event for track name, color or data change.
+            // Skip if just mouse move while dragging in the mini viewport,
             // and the tracking status changes, handled by Track_TrackingStatusChanged.
-            if (e.DrawingAction != DrawingAction.Moving &&
+            if (e.Drawing is DrawingTrack &&
+                e.DrawingAction != DrawingAction.Moving &&
                 e.DrawingAction != DrawingAction.Resizing &&
                 e.DrawingAction != DrawingAction.TrackingStatusChanged)
             {
                 RefreshKinematicsPanel(e.Drawing);
+            }
+
+            if (e.DrawingAction == DrawingAction.NameChanged || 
+                e.DrawingAction == DrawingAction.StyleChanged || 
+                e.DrawingAction == DrawingAction.Unknown)
+            {
+                DrawingNameOrStyleModified?.Invoke(this, e);
             }
 
             // Update the image.
@@ -5980,7 +5995,7 @@ namespace Kinovea.ScreenManager
 
             DrawingTrack track = new DrawingTrack(m_DescaledMouse, currentTimestamp, m_FrameServer.VideoReader.Info.AverageTimeStampsPerFrame);
             track.Status = TrackStatus.Edit;
-            DrawingAdding?.Invoke(this, new DrawingEventArgs(track, m_FrameServer.Metadata.TrackManager.Id));
+            DrawingAdding?.Invoke(this, new DrawingEventArgs(track, m_FrameServer.Metadata.TrackManager.Id, DrawingAction.Adding));
             
             UpdateAllowPreScaling();
         }
@@ -6020,7 +6035,7 @@ namespace Kinovea.ScreenManager
             AbstractDrawing drawing = new DrawingBitmap(m_FrameServer.VideoReader.Current.Timestamp, m_FrameServer.VideoReader.Info.AverageTimeStampsPerFrame, bmp);
 
             if (drawing != null && DrawingAdding != null)
-                DrawingAdding(this, new DrawingEventArgs(drawing, m_FrameServer.Metadata.HitKeyframe.Id));
+                DrawingAdding(this, new DrawingEventArgs(drawing, m_FrameServer.Metadata.HitKeyframe.Id, DrawingAction.Adding));
         }
         #endregion
 
@@ -6045,8 +6060,12 @@ namespace Kinovea.ScreenManager
                 memento.UpdateCommandName(drawing.Name);
                 m_FrameServer.HistoryStack.PushNewCommand(memento);
 
-                sidePanelDrawing.SetDrawing(metadata.HitDrawing, managerId, drawingId);
-                sidePanelTracking.SetDrawing(metadata.HitDrawing, managerId, drawingId);
+                sidePanelDrawing.UpdateName();
+                sidePanelTracking.UpdateName();
+                if (drawing is DrawingTrack)
+                    RefreshKinematicsPanel(drawing);
+
+                DrawingNameOrStyleModified?.Invoke(this, new DrawingEventArgs(drawing, managerId, DrawingAction.NameChanged));
             }
 
             fcd.Dispose();
@@ -6081,11 +6100,15 @@ namespace Kinovea.ScreenManager
 
                 sidePanelDrawing.SetDrawing(metadata.HitDrawing, managerId, drawingId);
                 sidePanelTracking.SetDrawing(metadata.HitDrawing, managerId, drawingId);
+                if (metadata.HitDrawing is DrawingTrack)
+                    RefreshKinematicsPanel(metadata.HitDrawing);
+
+                DrawingNameOrStyleModified?.Invoke(this, new DrawingEventArgs(metadata.HitDrawing, managerId, DrawingAction.Unknown));
             }
 
             fcd.Dispose();
             DoInvalidate();
-            UpdateFramesMarkers();
+            UpdateFrameMarkers();
         }
 
         private void mnuVisibilityAlways_Click(object sender, EventArgs e)
@@ -6184,7 +6207,7 @@ namespace Kinovea.ScreenManager
                 return;
 
             m_FrameServer.Metadata.TrimAttachedTracks(drawing, currentTimestamp);
-            UpdateFramesMarkers();
+            UpdateFrameMarkers();
             RefreshImage();
         }
 
@@ -6195,7 +6218,7 @@ namespace Kinovea.ScreenManager
                 return;
 
             m_FrameServer.Metadata.DeleteAttachedTracks(drawing);
-            UpdateFramesMarkers();
+            UpdateFrameMarkers();
             RefreshImage();
         }
 
@@ -6216,8 +6239,7 @@ namespace Kinovea.ScreenManager
 
             DrawingClipboard.Put(data, drawing.GetCopyPoint(), drawing.Name);
 
-            if (DrawingDeleting != null)
-                DrawingDeleting(this, new DrawingEventArgs(drawing, managerId));
+            DrawingDeleting?.Invoke(this, new DrawingEventArgs(drawing, managerId, DrawingAction.Deleting));
 
             OnPoke();
         }
@@ -6281,8 +6303,7 @@ namespace Kinovea.ScreenManager
                 log.DebugFormat("Pasted drawing [{0}] in place.", DrawingClipboard.Name);
             }
 
-            if (DrawingAdding != null)
-                DrawingAdding(this, new DrawingEventArgs(drawing, managerId));
+            DrawingAdding?.Invoke(this, new DrawingEventArgs(drawing, managerId, DrawingAction.Adding));
         }
 
         private void mnuDeleteDrawing_Click(object sender, EventArgs e)
@@ -6298,15 +6319,12 @@ namespace Kinovea.ScreenManager
             if(drawing is AbstractMultiDrawing)
             {
                 AbstractMultiDrawing manager = drawing as AbstractMultiDrawing;
-
-                if (MultiDrawingItemDeleting != null)
-                    MultiDrawingItemDeleting(this, new MultiDrawingItemEventArgs(manager.SelectedItem, manager));
+                MultiDrawingItemDeleting?.Invoke(this, new MultiDrawingItemEventArgs(manager.SelectedItem, manager));
             }
             else
             {
                 Guid managerId = m_FrameServer.Metadata.FindManagerId(m_FrameServer.Metadata.HitDrawing);
-                if (DrawingDeleting != null)
-                    DrawingDeleting(this, new DrawingEventArgs(drawing, managerId));
+                DrawingDeleting?.Invoke(this, new DrawingEventArgs(drawing, managerId, DrawingAction.Deleting));
             }
         }
         
@@ -6324,8 +6342,7 @@ namespace Kinovea.ScreenManager
             if (drawing == null || !(drawing is DrawingTrack))
                 return;
 
-            if (DrawingDeleting != null)
-                DrawingDeleting(this, new DrawingEventArgs(drawing, m_FrameServer.Metadata.TrackManager.Id));
+            DrawingDeleting?.Invoke(this, new DrawingEventArgs(drawing, m_FrameServer.Metadata.TrackManager.Id, DrawingAction.Deleting));
 
             // Trigger a refresh of the export to spreadsheet menu, in case we don't have any more trajectory left to export.
             OnPoke();
@@ -6348,10 +6365,12 @@ namespace Kinovea.ScreenManager
             if(track == null)
                 return;
 
+            Guid managerId = m_FrameServer.Metadata.TrackManager.Id;
+
             // Note that we use SerializationFilter.KVA to backup all data as the dialog allows to modify not only style option but also tracker parameters.
             HistoryMementoModifyDrawing memento = new HistoryMementoModifyDrawing(
-                m_FrameServer.Metadata, 
-                m_FrameServer.Metadata.TrackManager.Id, 
+                m_FrameServer.Metadata,
+                managerId, 
                 track.Id, 
                 track.Name, 
                 SerializationFilter.KVA);
@@ -6372,12 +6391,15 @@ namespace Kinovea.ScreenManager
                 m_FrameServer.HistoryStack.PushNewCommand(memento);
 
                 // The dialog may have changed the name or color of the trajectory.
+                sidePanelDrawing.SetDrawing(track, managerId, track.Id);
+                sidePanelTracking.SetDrawing(track, managerId, track.Id);
                 RefreshKinematicsPanel(track);
+                DrawingNameOrStyleModified?.Invoke(this, new DrawingEventArgs(track, managerId, DrawingAction.Unknown));
             }
 
             fctd.Dispose();
             DoInvalidate();
-            UpdateFramesMarkers();
+            UpdateFrameMarkers();
         }
         private void DisplayClosestFrame(Point p, List<TimedPoint> trackPoints, float timeScale, bool use3D)
         {

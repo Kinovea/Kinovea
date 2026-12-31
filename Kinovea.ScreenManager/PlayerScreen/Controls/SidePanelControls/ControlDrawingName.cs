@@ -80,7 +80,7 @@ namespace Kinovea.ScreenManager
             tbName.Enabled = true;
             manualUpdate = false;
 
-            AfterNameChange();
+            UpdateTextBoxSize();
         }
 
         /// <summary>
@@ -95,7 +95,7 @@ namespace Kinovea.ScreenManager
             tbName.Text = drawing.Name;
             manualUpdate = false;
 
-            AfterNameChange();
+            UpdateTextBoxSize();
         }
         #endregion
 
@@ -128,28 +128,24 @@ namespace Kinovea.ScreenManager
                 drawing.Name = tbName.Text;
             }
 
-            AfterNameChange();
-            AfterStateChanged(sender);
+            UpdateTextBoxSize();
+            RaiseNameChanged();
         }
 
         /// <summary>
         /// The name was changed, make sure the textbox is sized accordingly.
+        /// Signal to the host that the drawing has been modified.
         /// </summary>
-        private void AfterNameChange()
+        private void UpdateTextBoxSize()
         {
             Size size = TextRenderer.MeasureText(tbName.Text, tbName.Font);
             tbName.Width = size.Width;
             tbName.Height = size.Height;
         }
 
-        /// <summary>
-        /// Push the previously saved memento to the history stack, and capture the new current state.
-        /// This should be called after making any undoable change to the data.
-        /// Signal to the host that the drawing has been modified.
-        /// </summary>
-        private void AfterStateChanged(object sender)
+        private void RaiseNameChanged()
         {
-            DrawingModified?.Invoke(this, new DrawingEventArgs(drawing, managerId));
+            DrawingModified?.Invoke(this, new DrawingEventArgs(drawing, managerId, DrawingAction.NameChanged));
         }
 
         private void tbName_Enter(object sender, EventArgs e)

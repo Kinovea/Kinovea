@@ -507,7 +507,7 @@ namespace Kinovea.ScreenManager
                 // TODO: have a control with the number of tracked frames.
 
                 // Update other controllers.
-                RaiseDrawingModified(DrawingAction.StateChanged);
+                RaiseDrawingModified(DrawingAction.DataChanged);
             }
         }
         #endregion
@@ -625,10 +625,5 @@ namespace Kinovea.ScreenManager
             }
         }
         #endregion
-
-        private void tbHue_Scroll(object sender, EventArgs e)
-        {
-
-        }
     }
 }

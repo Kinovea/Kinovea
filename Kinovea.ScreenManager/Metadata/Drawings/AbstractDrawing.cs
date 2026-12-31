@@ -201,7 +201,7 @@ namespace Kinovea.ScreenManager
             
             IDrawingHostView host = tsmi.Tag as IDrawingHostView;
             if (host != null)
-                host.InvalidateFromMenu();
+                host.InvalidateFromDrawing();
         }
 
         public static void InvalidateFromTextbox(object sender)
@@ -212,7 +212,7 @@ namespace Kinovea.ScreenManager
 
             IDrawingHostView host = tb.Tag as IDrawingHostView;
             if (host != null)
-                host.InvalidateFromMenu();
+                host.InvalidateFromDrawing();
         }
 
         public static long CurrentTimestampFromMenu(object sender)
@@ -225,7 +225,11 @@ namespace Kinovea.ScreenManager
             return host != null ? host.CurrentTimestamp : 0;
         }
 
-        public static void UpdateFramesMarkersFromMenu(object sender)
+        /// <summary>
+        /// Invalidate the frame markers in the timeline after a drawing changed its state.
+        /// This should be raised by tracks and chrono-like drawings.
+        /// </summary>
+        public static void UpdateFrameMarkersFromMenu(object sender)
         {
             ToolStripMenuItem tsmi = sender as ToolStripMenuItem;
             if (tsmi == null)
@@ -233,7 +237,18 @@ namespace Kinovea.ScreenManager
 
             IDrawingHostView host = tsmi.Tag as IDrawingHostView;
             if (host != null)
-                host.UpdateFramesMarkers();
+                host.UpdateFrameMarkers();
+        }
+
+        public static void TrackTrimmedFromMenu(object sender, DrawingTrack track)
+        {
+            ToolStripMenuItem tsmi = sender as ToolStripMenuItem;
+            if (tsmi == null)
+                return;
+
+            IDrawingHostView host = tsmi.Tag as IDrawingHostView;
+            if (host != null)
+                host.TrackTrimmed(track);
         }
 
         public static void InitializeEndFromMenu(object sender, bool cancelLastPoint)
@@ -244,7 +259,7 @@ namespace Kinovea.ScreenManager
 
             IDrawingHostView host = tsmi.Tag as IDrawingHostView;
             if (host != null)
-                host.InitializeEndFromMenu(cancelLastPoint);
+                host.InitializationCompleted(cancelLastPoint);
         }
 
         public static void CopyAsFromMenu(object sender, AbstractDrawing drawing, string target)

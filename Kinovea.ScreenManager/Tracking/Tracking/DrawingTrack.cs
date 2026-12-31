@@ -1426,7 +1426,7 @@ namespace Kinovea.ScreenManager
             if (host == null)
                 return;
 
-            host.UpdateFramesMarkers();
+            host.UpdateFrameMarkers();
 
             InvalidateFromMenu(sender);
         }
@@ -1435,8 +1435,8 @@ namespace Kinovea.ScreenManager
         {
             long timestamp = CurrentTimestampFromMenu(sender);
             Trim(timestamp);
-            
-            UpdateFramesMarkersFromMenu(sender);
+            TrackTrimmedFromMenu(sender, this);
+            UpdateFrameMarkersFromMenu(sender);
             InvalidateFromMenu(sender);
         }
 

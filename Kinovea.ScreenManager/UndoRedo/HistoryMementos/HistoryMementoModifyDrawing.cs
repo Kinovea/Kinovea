@@ -52,7 +52,7 @@ namespace Kinovea.ScreenManager
         {
             HistoryMemento redoMemento = new HistoryMementoModifyDrawing(metadata, managerId, drawingId, drawingName, filter);
             DrawingSerializer.DeserializeModifyMemento(managerId, drawingId, data, metadata);
-            metadata.ModifiedDrawing(managerId, drawingId);
+            metadata.OnDrawingModificationUndone(managerId, drawingId);
             return redoMemento;
         }
 

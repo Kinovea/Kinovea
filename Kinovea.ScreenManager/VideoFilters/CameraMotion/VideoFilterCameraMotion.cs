@@ -656,7 +656,7 @@ namespace Kinovea.ScreenManager
             if (host == null)
                 return;
 
-            host.InvalidateFromMenu();
+            host.InvalidateFromDrawing();
         }
         #endregion
 

@@ -304,7 +304,8 @@ namespace Kinovea.ScreenManager
 
             if (selectedTrackChanged || dataChanged)
             {
-                RebuildSelectedTimeline(!selectedTrackChanged);
+                bool keepZoom = !selectedTrackChanged;
+                RebuildSelectedTimeline(keepZoom);
             }
             else if (plotView.Model == null)
             {
@@ -375,7 +376,8 @@ namespace Kinovea.ScreenManager
 
             if (dataChanged)
             {
-                RebuildSelectedTimeline(true);
+                // Reset the zoom to show the whole time series.
+                RebuildSelectedTimeline(false);
             }
             else if (plotView.Model == null || nameChanged || colorChanged)
             {

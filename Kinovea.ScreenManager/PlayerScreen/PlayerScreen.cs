@@ -50,6 +50,7 @@ namespace Kinovea.ScreenManager
         public event EventHandler KVAImported;
         public event EventHandler FilterExited;
         public event EventHandler TrackListChanged;
+        public event EventHandler<DrawingEventArgs> DrawingNameOrStyleModified;
         public event EventHandler ResetAsked;
         #endregion
 
@@ -424,7 +425,8 @@ namespace Kinovea.ScreenManager
             view.SelectionChanged += (s, e) => SelectionChanged?.Invoke(this, e);
             view.FilterExited += (s, e) => FilterExited?.Invoke(this, e);
             view.ResetAsked += (s, e) => ResetAsked?.Invoke(this, e);
-            
+            view.DrawingNameOrStyleModified += (s, e) => DrawingNameOrStyleModified?.Invoke(this, e);
+
             // Forwarded to dual player
             view.ImageChanged += (s, e) => ImageChanged(this, e);
 

@@ -55,7 +55,7 @@ namespace Kinovea.ScreenManager
         public EventHandler<DrawingEventArgs> DrawingSelected;
         public EventHandler<DrawingEventArgs> DrawingAdded;
         public EventHandler<EventArgs<ITrackable>> TrackableDrawingAdded;
-        public EventHandler<DrawingEventArgs> DrawingModified;
+        public EventHandler<DrawingEventArgs> DrawingModificationUndone;
         public EventHandler<EventArgs<Guid>> DrawingDeleted;
         public EventHandler<MultiDrawingItemEventArgs> MultiDrawingItemAdded;
         public EventHandler MultiDrawingItemDeleted;
@@ -1104,7 +1104,7 @@ namespace Kinovea.ScreenManager
 
             AfterDrawingCreation(drawing, keyframe.Timestamp);
             
-            DrawingAdded?.Invoke(this, new DrawingEventArgs(drawing, keyframe.Id));
+            DrawingAdded?.Invoke(this, new DrawingEventArgs(drawing, keyframe.Id, DrawingAction.Added));
 
             SelectDrawing(drawing, keyframe);
             SelectKeyframe(keyframe);
@@ -1134,10 +1134,9 @@ namespace Kinovea.ScreenManager
 
             AfterDrawingCreation(chrono, 0);
 
-            DrawingAdded?.Invoke(this, new DrawingEventArgs(chrono, chronoManager.Id));
+            DrawingAdded?.Invoke(this, new DrawingEventArgs(chrono, chronoManager.Id, DrawingAction.Added));
 
             SelectDrawing(chrono, chronoManager);
-            //DrawingSelected?.Invoke(this, new DrawingEventArgs(chrono, chronoManager.Id));
         }
 
         /// <summary>
@@ -1159,7 +1158,7 @@ namespace Kinovea.ScreenManager
                 track.UpdateKeyframeLabels();
             }
 
-            DrawingAdded?.Invoke(this, new DrawingEventArgs(track, trackManager.Id));
+            DrawingAdded?.Invoke(this, new DrawingEventArgs(track, trackManager.Id, DrawingAction.Added));
             TrackListChanged?.Invoke(this, EventArgs.Empty);
 
             SelectDrawing(track, trackManager);
@@ -1168,7 +1167,7 @@ namespace Kinovea.ScreenManager
         /// <summary>
         /// A drawing was modified without direct user interaction, for example after undo/redo.
         /// </summary>
-        public void ModifiedDrawing(Guid managerId, Guid drawingId)
+        public void OnDrawingModificationUndone(Guid managerId, Guid drawingId)
         {
             AbstractDrawing drawing = GetDrawing(managerId, drawingId);
 
@@ -1179,7 +1178,7 @@ namespace Kinovea.ScreenManager
                 track.UpdateKeyframeLabels();
             }
 
-            DrawingModified?.Invoke(this, new DrawingEventArgs(drawing, managerId));
+            DrawingModificationUndone?.Invoke(this, new DrawingEventArgs(drawing, managerId, DrawingAction.Unknown));
         }
 
         /// <summary>
@@ -1840,7 +1839,6 @@ namespace Kinovea.ScreenManager
             hitDrawingOwner = null;
             hitKeyframe = null;
             hitDrawing = null;
-            //DrawingSelected?.Invoke(this, new DrawingEventArgs(null, Guid.Empty));
         }
         public void SelectSingletonDrawing(AbstractDrawing drawing)
         {
@@ -1850,7 +1848,7 @@ namespace Kinovea.ScreenManager
             hitDrawing = drawing;
             hitDrawingOwner = SingletonDrawingsManager;
 
-            DrawingSelected?.Invoke(this, new DrawingEventArgs(drawing, SingletonDrawingsManager.Id));
+            DrawingSelected?.Invoke(this, new DrawingEventArgs(drawing, SingletonDrawingsManager.Id, DrawingAction.Selected));
         }
 
         public void SelectDrawing(AbstractDrawing drawing, AbstractDrawingManager manager)
@@ -1858,7 +1856,7 @@ namespace Kinovea.ScreenManager
             hitDrawing = drawing;
             hitDrawingOwner = manager;
 
-            DrawingSelected?.Invoke(this, new DrawingEventArgs(drawing, manager.Id));
+            DrawingSelected?.Invoke(this, new DrawingEventArgs(drawing, manager.Id, DrawingAction.Selected));
         }
 
         private void AfterDrawingCreation(AbstractDrawing drawing, long timestamp)
@@ -2082,7 +2080,7 @@ namespace Kinovea.ScreenManager
                 result = chrono;
                 hitDrawing = chrono;
                 hitDrawingOwner = chronoManager;
-                DrawingSelected?.Invoke(this, new DrawingEventArgs(chrono, chronoManager.Id));
+                DrawingSelected?.Invoke(this, new DrawingEventArgs(chrono, chronoManager.Id, DrawingAction.Selected));
                 break;
             }
 
@@ -2098,7 +2096,7 @@ namespace Kinovea.ScreenManager
                 result = track;
                 hitDrawing = track;
                 hitDrawingOwner = trackManager;
-                DrawingSelected?.Invoke(this, new DrawingEventArgs(track, trackManager.Id));
+                DrawingSelected?.Invoke(this, new DrawingEventArgs(track, trackManager.Id, DrawingAction.Selected));
                 break;
             }
 
@@ -2114,7 +2112,7 @@ namespace Kinovea.ScreenManager
                 result = drawing;
                 hitDrawing = drawing;
                 hitDrawingOwner = singletonDrawingsManager;
-                DrawingSelected?.Invoke(this, new DrawingEventArgs(drawing, singletonDrawingsManager.Id));
+                DrawingSelected?.Invoke(this, new DrawingEventArgs(drawing, singletonDrawingsManager.Id, DrawingAction.Selected));
             }
 
             return result;

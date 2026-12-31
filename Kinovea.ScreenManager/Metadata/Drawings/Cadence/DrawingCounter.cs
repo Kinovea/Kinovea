@@ -690,7 +690,7 @@ namespace Kinovea.ScreenManager
             InsertBeat(contextTimestamp);
             
             InvalidateFromMenu(sender);
-            UpdateFramesMarkersFromMenu(sender);
+            UpdateFrameMarkersFromMenu(sender);
         }
 
         private void mnuDeleteBeat_Click(object sender, EventArgs e)
@@ -706,7 +706,7 @@ namespace Kinovea.ScreenManager
             RemoveBeat(beatIndex);
 
             InvalidateFromMenu(sender);
-            UpdateFramesMarkersFromMenu(sender);
+            UpdateFrameMarkersFromMenu(sender);
         }
 
         private void mnuDeleteBeats_Click(object sender, EventArgs e)
@@ -716,7 +716,7 @@ namespace Kinovea.ScreenManager
             beats.Clear();
             
             InvalidateFromMenu(sender);
-            UpdateFramesMarkersFromMenu(sender);
+            UpdateFrameMarkersFromMenu(sender);
         }
 
         private void mnuShowLabel_Click(object sender, EventArgs e)

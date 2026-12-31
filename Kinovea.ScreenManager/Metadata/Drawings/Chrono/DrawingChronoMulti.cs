@@ -814,7 +814,7 @@ namespace Kinovea.ScreenManager
             InsertSection(new VideoSection(contextTimestamp, long.MaxValue));
             
             InvalidateFromMenu(sender);
-            UpdateFramesMarkersFromMenu(sender);
+            UpdateFrameMarkersFromMenu(sender);
         }
 
         private void mnuStop_Click(object sender, EventArgs e)
@@ -832,7 +832,7 @@ namespace Kinovea.ScreenManager
                 invisibleTimestamp = contextTimestamp;
 
             InvalidateFromMenu(sender);
-            UpdateFramesMarkersFromMenu(sender);
+            UpdateFrameMarkersFromMenu(sender);
         }
 
         private void mnuSplit_Click(object sender, EventArgs e)
@@ -851,7 +851,7 @@ namespace Kinovea.ScreenManager
                 invisibleTimestamp = contextTimestamp;
 
             InvalidateFromMenu(sender);
-            UpdateFramesMarkersFromMenu(sender);
+            UpdateFrameMarkersFromMenu(sender);
         }
         
         private void mnuMoveCurrentStart_Click(object sender, EventArgs e)
@@ -865,7 +865,7 @@ namespace Kinovea.ScreenManager
             sections[sectionIndex].Section = new VideoSection(contextTimestamp, sections[sectionIndex].Section.End);
 
             InvalidateFromMenu(sender);
-            UpdateFramesMarkersFromMenu(sender);
+            UpdateFrameMarkersFromMenu(sender);
         }
 
         private void mnuMoveCurrentEnd_Click(object sender, EventArgs e)
@@ -880,7 +880,7 @@ namespace Kinovea.ScreenManager
             sections[sectionIndex].Section = new VideoSection(sections[sectionIndex].Section.Start, contextTimestamp);
 
             InvalidateFromMenu(sender);
-            UpdateFramesMarkersFromMenu(sender);
+            UpdateFrameMarkersFromMenu(sender);
         }
 
         private void mnuMovePreviousSplit_Click(object sender, EventArgs e)
@@ -896,7 +896,7 @@ namespace Kinovea.ScreenManager
             sections[sectionIndex].Section = new VideoSection(contextTimestamp, sections[sectionIndex].Section.End);
 
             InvalidateFromMenu(sender);
-            UpdateFramesMarkersFromMenu(sender);
+            UpdateFrameMarkersFromMenu(sender);
         }
 
         private void mnuMoveNextSplit_Click(object sender, EventArgs e)
@@ -912,7 +912,7 @@ namespace Kinovea.ScreenManager
             sections[nextIndex].Section = new VideoSection(contextTimestamp, sections[nextIndex].Section.End);
 
             InvalidateFromMenu(sender);
-            UpdateFramesMarkersFromMenu(sender);
+            UpdateFrameMarkersFromMenu(sender);
         }
 
         private void mnuMovePreviousEnd_Click(object sender, EventArgs e)
@@ -927,7 +927,7 @@ namespace Kinovea.ScreenManager
             sections[prevIndex].Section = new VideoSection(sections[prevIndex].Section.Start, contextTimestamp);
 
             InvalidateFromMenu(sender);
-            UpdateFramesMarkersFromMenu(sender);
+            UpdateFrameMarkersFromMenu(sender);
         }
 
         private void mnuMoveNextStart_Click(object sender, EventArgs e)
@@ -942,7 +942,7 @@ namespace Kinovea.ScreenManager
             sections[nextIndex].Section = new VideoSection(contextTimestamp, sections[nextIndex].Section.End);
 
             InvalidateFromMenu(sender);
-            UpdateFramesMarkersFromMenu(sender);
+            UpdateFrameMarkersFromMenu(sender);
         }
 
         private void mnuDeleteSection_Click(object sender, EventArgs e)
@@ -956,7 +956,7 @@ namespace Kinovea.ScreenManager
             RemoveSection(sectionIndex);
 
             InvalidateFromMenu(sender);
-            UpdateFramesMarkersFromMenu(sender);
+            UpdateFrameMarkersFromMenu(sender);
         }
 
         private void mnuDeleteTimes_Click(object sender, EventArgs e)
@@ -966,7 +966,7 @@ namespace Kinovea.ScreenManager
             sections.Clear();
             
             InvalidateFromMenu(sender);
-            UpdateFramesMarkersFromMenu(sender);
+            UpdateFrameMarkersFromMenu(sender);
         }
 
         private void mnuShowLabel_Click(object sender, EventArgs e)

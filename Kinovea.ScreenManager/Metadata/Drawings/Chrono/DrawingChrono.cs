@@ -689,7 +689,7 @@ namespace Kinovea.ScreenManager
                 stopCountingTimestamp = long.MaxValue;
 
             InvalidateFromMenu(sender);
-            UpdateFramesMarkersFromMenu(sender);
+            UpdateFrameMarkersFromMenu(sender);
         }
 
         private void mnuStop_Click(object sender, EventArgs e)
@@ -704,7 +704,7 @@ namespace Kinovea.ScreenManager
                 invisibleTimestamp = stopCountingTimestamp;
 
             InvalidateFromMenu(sender);
-            UpdateFramesMarkersFromMenu(sender);
+            UpdateFrameMarkersFromMenu(sender);
         }
 
         private void mnuCopyAs_Click(object sender, EventArgs e)
@@ -720,7 +720,7 @@ namespace Kinovea.ScreenManager
             stopCountingTimestamp = long.MaxValue;
 
             InvalidateFromMenu(sender);
-            UpdateFramesMarkersFromMenu(sender);
+            UpdateFrameMarkersFromMenu(sender);
         }
 
         private void mnuMarkOrigin_Click(object sender, EventArgs e)

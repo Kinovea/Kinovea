@@ -204,6 +204,7 @@ namespace Kinovea.ScreenManager
         private void tbLabel_TextChanged(object sender, EventArgs e)
         {
             track.Name = tbLabel.Text;
+
             invalidate?.Invoke();
         }
         private void CmbMarker_SelectedIndexChanged(object sender, EventArgs e)

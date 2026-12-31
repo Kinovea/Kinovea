@@ -46,7 +46,7 @@ namespace Kinovea.ScreenManager
         private readonly Guid managerId;
         private readonly DrawingAction drawingAction;
                 
-        public DrawingEventArgs(AbstractDrawing drawing, Guid managerId, DrawingAction action = DrawingAction.Unknown)
+        public DrawingEventArgs(AbstractDrawing drawing, Guid managerId, DrawingAction action)
         {
             this.drawing = drawing;
             this.managerId = managerId;

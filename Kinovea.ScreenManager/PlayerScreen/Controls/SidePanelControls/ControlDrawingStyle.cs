@@ -206,7 +206,7 @@ namespace Kinovea.ScreenManager
             // Signal to the parent panel.
             // This will decide to push the memento to the history stack or not
             // and propagate the change to the player screen.
-            DrawingModified?.Invoke(this, new DrawingEventArgs(drawing, managerId));
+            DrawingModified?.Invoke(this, new DrawingEventArgs(drawing, managerId, DrawingAction.StyleChanged));
 
             // Make sure the mini editor has the right value, without retriggering the event.
             // This is used to handle external changes to individual style elements, like

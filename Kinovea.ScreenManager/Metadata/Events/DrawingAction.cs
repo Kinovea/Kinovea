@@ -12,16 +12,24 @@ namespace Kinovea.ScreenManager
     public enum DrawingAction
     {
         Unknown,
-        Added,
-        Deleted,
+
+        Adding,         // Drawing constructed but not yet added to the metadata.
+        Added,          // Drawing added to the metadata.
+        Deleting,       // Drawing captured before deletion, to allow undo.
+        Deleted,        // Drawing removed from the metadata.
+        
         Selected,
-        StateChanged,
+
+        NameChanged,
         StyleChanged,
-        TrackingStatusChanged,
-        TrackingParametersChanged,
+
+        DataChanged,
         Moving,
         Moved,
         Resizing,
         Resized,
+
+        TrackingStatusChanged,
+        TrackingParametersChanged,
     }
 }

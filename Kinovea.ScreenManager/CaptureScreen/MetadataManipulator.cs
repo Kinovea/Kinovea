@@ -216,7 +216,7 @@ namespace Kinovea.ScreenManager
             screenToolManager.SetActiveTool(null);
         }
 
-        public void InitializeEndFromMenu(bool cancelLastPoint)
+        public void InitializationCompleted(bool cancelLastPoint)
         {
             metadata.InitializeEnd(cancelLastPoint);
         }
@@ -273,8 +273,7 @@ namespace Kinovea.ScreenManager
             // TODO: implement the event handler to metadata DrawingAdded and finish the label in the handler.
             if(screenToolManager.ActiveTool == ToolManager.Tools["Label"])
             {
-                if(LabelAdded != null)
-                    LabelAdded(this, new DrawingEventArgs(drawing, keyframeId));
+                LabelAdded?.Invoke(this, new DrawingEventArgs(drawing, keyframeId, DrawingAction.Added));
 
                 ((DrawingText)drawing).SetEditMode(true, imagePoint, transformer);
             }

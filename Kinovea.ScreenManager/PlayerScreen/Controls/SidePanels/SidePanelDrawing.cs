@@ -103,7 +103,6 @@ namespace Kinovea.ScreenManager
         /// </summary>
         public void UpdateName()
         {
-
             controlDrawingName.UpdateName();
         }
 
@@ -116,7 +115,6 @@ namespace Kinovea.ScreenManager
 
         private void Control_DrawingModified(object sender, DrawingEventArgs e)
         {
-            
             if (metadata == null || managerId == Guid.Empty || drawingId == Guid.Empty)
             {
                 throw new InvalidProgramException();
@@ -144,7 +142,6 @@ namespace Kinovea.ScreenManager
                 // editor or elsewhere and undoing them.
                 //log.Debug("Different state while performing undo/redo. Capture current state for later.");
                 CaptureCurrentState();
-                return;
             }
             else
             {
@@ -156,10 +153,7 @@ namespace Kinovea.ScreenManager
                 // from the corner of the label. We still need to prepare the memento with
                 // the new state so that when we post the state later it is correct.
                 CaptureCurrentState();
-
-                // Signal to the host that the drawing has been modified.
-                // This is used to update the image, preset and cursor.
-                DrawingModified?.Invoke(this, new DrawingEventArgs(drawing, managerId));
+                DrawingModified?.Invoke(this, e);
             }
         }
 
