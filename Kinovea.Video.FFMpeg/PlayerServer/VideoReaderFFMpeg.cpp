@@ -1437,9 +1437,8 @@ bool VideoReaderFFMpeg::UpdateVideoGeometry(VideoGeometryRequest^ request)
             request->AspectRatio != oldRequest->AspectRatio ||
             request->Rotation != oldRequest->Rotation ||
             request->Demosaicing != oldRequest->Demosaicing ||
-            request->Deinterlace != oldRequest->Deinterlace;
-    
-        // TODO: check if stabilization data has changed via a hash.
+            request->Deinterlace != oldRequest->Deinterlace ||
+            request->StabilizationTrackId != oldRequest->StabilizationTrackId;
 
         invalidated = changedOptions || mVideoGeometry->OutputSize != oldOutputSize;
     }

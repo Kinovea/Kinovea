@@ -87,11 +87,11 @@ namespace Kinovea.ScreenManager
 
         #region Video geometry settings
         // Settings that aren't saved in metadata.
-        Size presentationSize = Size.Empty;
-        double presentationScale = 1.0;
-        double viewportFitScale = 1.0;
-        bool allowPreScaling = true;
-        List<TimedPoint> stabilizationData = null;
+        private Size presentationSize = Size.Empty;
+        private double presentationScale = 1.0;
+        private double viewportFitScale = 1.0;
+        private bool allowPreScaling = true;
+        private List<TimedPoint> stabilizationData = null;
         #endregion
 
         private bool savingMetada;
@@ -477,6 +477,7 @@ namespace Kinovea.ScreenManager
                 metadata.ImageRotation,
                 metadata.Demosaicing,
                 metadata.Deinterlacing,
+                metadata.StabilizationTrack,
                 stabilizationData
             );
 

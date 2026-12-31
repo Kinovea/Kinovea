@@ -45,6 +45,8 @@ namespace Kinovea.Video
 
         public bool Deinterlace { get; }
 
+        public Guid StabilizationTrackId { get; }
+
         public List<TimedPoint> StabilizationData { get; }
 
         public VideoGeometryRequest(
@@ -56,6 +58,7 @@ namespace Kinovea.Video
             ImageRotation rotation,
             Demosaicing demosaicing,
             bool deinterlace,
+            Guid stabilizationTrackId,
             List<TimedPoint> stabilizationData)
         {
             PresentationSize = presentationSize;
@@ -66,6 +69,7 @@ namespace Kinovea.Video
             Rotation = rotation;
             Demosaicing = demosaicing;
             Deinterlace = deinterlace;
+            StabilizationTrackId = stabilizationTrackId;
             StabilizationData = stabilizationData;
         }
     }

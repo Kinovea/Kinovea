@@ -2517,6 +2517,16 @@ namespace Kinovea.ScreenManager
 
             Guid id = (Guid)menu.Tag;
             player.StabilizationTrack = id;
+
+            // Update the menu check state.
+            foreach (object mnu in mnuStabilization.DropDownItems)
+            {
+                ToolStripMenuItem item = mnu as ToolStripMenuItem;
+                if (item != null && item.Tag is Guid)
+                {
+                    item.Checked = (Guid)item.Tag == id;
+                }
+            }
         }
 
         private void mnuBackgroundColor_Click(object sender, EventArgs e)
