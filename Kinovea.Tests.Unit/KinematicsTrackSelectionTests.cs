@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using Kinovea.ScreenManager;
 using Xunit;
 
@@ -7,71 +8,101 @@ namespace Kinovea.Tests.Unit
     public class KinematicsTrackSelectionTests
     {
         [Fact]
-        public void Pick_KeepsCurrentWhenStillPresent()
+        public void KeepsCurrentWhenStillPresent()
         {
             Guid a = Guid.NewGuid(), b = Guid.NewGuid(), c = Guid.NewGuid();
+            var tracks = new List<Guid> { a, b, c };
 
-            int index = KinematicsTrackSelection.Pick(new[] { a, b, c }, new[] { true, true, true }, b);
-
-            Assert.Equal(1, index);
-        }
-
-        [Fact]
-        public void Pick_KeepsCurrentEvenWithoutData()
-        {
-            Guid a = Guid.NewGuid(), b = Guid.NewGuid();
-
-            int index = KinematicsTrackSelection.Pick(new[] { a, b }, new[] { true, false }, b);
+            int index = KinematicsPanel.SelectTrackIndex(tracks, b, id => id, id => true);
 
             Assert.Equal(1, index);
         }
 
         [Fact]
-        public void Pick_PrefersFirstWithDataWhenCurrentGone()
+        public void KeepsCurrentEvenWithoutDataAndDoesNotScanAnyChannel()
         {
-            Guid a = Guid.NewGuid(), b = Guid.NewGuid(), c = Guid.NewGuid(), x = Guid.NewGuid();
+            Guid a = Guid.NewGuid(), b = Guid.NewGuid();
+            var tracks = new List<Guid> { a, b };
 
-            int index = KinematicsTrackSelection.Pick(new[] { a, b, c }, new[] { false, false, true }, x);
+            int index = KinematicsPanel.SelectTrackIndex(tracks, b, id => id,
+                id => throw new InvalidOperationException("Unexpected channel lookup."));
 
-            Assert.Equal(2, index);
+            Assert.Equal(1, index);
         }
 
         [Fact]
-        public void Pick_FallsBackToFirstWhenNoneHasData()
+        public void MissingTrackFallsBackToFirstUsableChannelAndStopsThere()
         {
-            Guid a = Guid.NewGuid(), b = Guid.NewGuid();
+            Guid a = Guid.NewGuid(), b = Guid.NewGuid(), c = Guid.NewGuid();
+            var tracks = new List<Guid> { a, b, c };
+            var checkedTracks = new List<Guid>();
 
-            int index = KinematicsTrackSelection.Pick(new[] { a, b }, new[] { false, false }, Guid.Empty);
+            int index = KinematicsPanel.SelectTrackIndex(tracks, Guid.NewGuid(), id => id, id =>
+            {
+                checkedTracks.Add(id);
+                return id != a;
+            });
+
+            Assert.Equal(1, index);
+            Assert.Equal(new[] { a, b }, checkedTracks);
+        }
+
+        [Fact]
+        public void EmptyPreferenceDoesNotMatchAnEmptyTrackId()
+        {
+            Guid b = Guid.NewGuid();
+            var tracks = new List<Guid> { Guid.Empty, b };
+
+            int index = KinematicsPanel.SelectTrackIndex(tracks, Guid.Empty, id => id, id => id == b);
+
+            Assert.Equal(1, index);
+        }
+
+        [Fact]
+        public void FallsBackToFirstWhenNoneHasData()
+        {
+            var tracks = new List<Guid> { Guid.NewGuid(), Guid.NewGuid() };
+
+            int index = KinematicsPanel.SelectTrackIndex(tracks, Guid.Empty, id => id, id => false);
 
             Assert.Equal(0, index);
         }
 
         [Fact]
-        public void Pick_EmptyListReturnsMinusOne()
+        public void EmptyListReturnsMinusOne()
         {
-            int index = KinematicsTrackSelection.Pick(new Guid[0], new bool[0], Guid.NewGuid());
+            int index = KinematicsPanel.SelectTrackIndex(new List<Guid>(), Guid.NewGuid(), id => id, id => true);
 
             Assert.Equal(-1, index);
         }
 
         [Fact]
-        public void Pick_NewTrackDoesNotStealSelection()
+        public void NewTrackDoesNotStealSelection()
         {
-            Guid a = Guid.NewGuid(), b = Guid.NewGuid(), added = Guid.NewGuid();
+            Guid current = Guid.NewGuid();
+            var tracks = new List<Guid> { current, Guid.NewGuid(), Guid.NewGuid() };
 
-            int index = KinematicsTrackSelection.Pick(new[] { a, b, added }, new[] { true, true, true }, a);
+            int index = KinematicsPanel.SelectTrackIndex(tracks, current, id => id, id => true);
 
             Assert.Equal(0, index);
         }
 
         [Fact]
-        public void Pick_RejectsNullAndMismatchedLists()
+        public void RejectsNullInputs()
         {
-            Guid a = Guid.NewGuid();
+            var tracks = new List<Guid>();
 
-            Assert.Throws<ArgumentNullException>(() => KinematicsTrackSelection.Pick(null, new bool[0], a));
-            Assert.Throws<ArgumentNullException>(() => KinematicsTrackSelection.Pick(new Guid[0], null, a));
-            Assert.Throws<ArgumentException>(() => KinematicsTrackSelection.Pick(new[] { a }, new bool[0], a));
+            Assert.Throws<ArgumentNullException>(() => KinematicsPanel.SelectTrackIndex<Guid>(null, Guid.Empty, id => id, id => true));
+            Assert.Throws<ArgumentNullException>(() => KinematicsPanel.SelectTrackIndex(tracks, Guid.Empty, null, id => true));
+            Assert.Throws<ArgumentNullException>(() => KinematicsPanel.SelectTrackIndex(tracks, Guid.Empty, id => id, null));
+        }
+
+        [Fact]
+        public void ChannelRequiresTwoFiniteSamples()
+        {
+            Assert.False(KinematicsPanel.HasEnoughSamples(Array.Empty<double>()));
+            Assert.False(KinematicsPanel.HasEnoughSamples(new[] { double.NaN, -1.0, double.PositiveInfinity }));
+            Assert.True(KinematicsPanel.HasEnoughSamples(new[] { -1.0, double.NegativeInfinity, 0.0 }));
         }
     }
 }
