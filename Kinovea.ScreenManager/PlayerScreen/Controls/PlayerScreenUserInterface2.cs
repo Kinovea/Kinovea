@@ -1146,6 +1146,13 @@ namespace Kinovea.ScreenManager
             UpdateInfobar();
             ResetZoom(false);
         }
+
+        public void StabilizationTrackChanged()
+        {
+            if (kinematicsPanel != null && kinematicsPanel.Visible)
+                kinematicsPanel.UpdateTrackList();
+        }
+
         public void FullScreen(bool _bFullScreen)
         {
             if (_bFullScreen && !m_fill)
@@ -2626,13 +2633,13 @@ namespace Kinovea.ScreenManager
         }
 
         /// <summary>
-        /// The time origin or the time mapping changed: the times of the trajectories shift,
-        /// rebuild the plot so the x-axis keeps matching the main timeline. The zoom is kept.
+        /// The time origin or the time mapping changed: the times of all trajectories shift,
+        /// rebuild the plot so the x-axis keeps matching the main timeline.
         /// </summary>
         private void RefreshKinematicsPanelTimes()
         {
             if (kinematicsPanel != null && kinematicsPanel.Visible)
-                kinematicsPanel.UpdateTrackList();
+                kinematicsPanel.AfterTimeChanged();
         }
 
         /// <summary>

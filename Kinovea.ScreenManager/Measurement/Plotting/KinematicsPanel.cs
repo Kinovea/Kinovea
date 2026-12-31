@@ -249,11 +249,16 @@ namespace Kinovea.ScreenManager
         /// </summary>
         private void UpdateTrackList(Guid preferred)
         {
-            listedTracks = metadata != null ? metadata.Tracks() : new List<DrawingTrack>();
+            // Filter out the stabilization track.
+            listedTracks = new List<DrawingTrack>();
+            if (metadata != null)
+            {
+                listedTracks = metadata.Tracks().Where(t => t.Id != metadata.StabilizationTrack).ToList();
+            }
 
             int index = -1;
 
-            // Check if the preferred track is present in the list, even if it has no data.
+            // Check if the preferred track is still present.
             if (preferred != Guid.Empty)
             {
                 foreach (DrawingTrack track in listedTracks)
@@ -313,6 +318,16 @@ namespace Kinovea.ScreenManager
             }
         }
 
+        /// <summary>
+        /// The time origin or time scale changed.
+        /// </summary>
+        public void AfterTimeChanged()
+        {
+            if (selectedTrack == null || selectedChannel == null)
+                return;
+            
+            RebuildSelectedTimeline(false);
+        }
         #endregion
 
         #region Track and kinematics channel selection

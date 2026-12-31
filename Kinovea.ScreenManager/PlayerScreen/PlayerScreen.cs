@@ -156,6 +156,8 @@ namespace Kinovea.ScreenManager
                     view.UpdateWorkingZone(CacheLoadMode.Reload);
                 }
 
+                view.StabilizationTrackChanged();
+
                 RefreshImage();
             }
         }
