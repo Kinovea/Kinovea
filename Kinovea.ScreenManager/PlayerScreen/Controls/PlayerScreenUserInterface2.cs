@@ -4950,9 +4950,9 @@ namespace Kinovea.ScreenManager
                 {
                     log.Error("Error while painting image. Object is currently in use elsewhere.");
                 }
-                catch
+                catch (Exception ex)
                 {
-                    log.Error("Error while painting image.");
+                    log.ErrorFormat("Error while painting image. {0}", ex);
                 }
             }
             else

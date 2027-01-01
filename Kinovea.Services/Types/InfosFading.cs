@@ -25,10 +25,9 @@ using System.Xml;
 namespace Kinovea.Services
 {
     /// <summary>
-    /// This class encapsulate onion-skinning / opacity ramping utilities.
-    /// It is used by all drawings to delegate the computing of their opacity at any given frame.
+    /// This class encapsulate opacity ramping utilities.
+    /// It is used by all drawings to compute their opacity at any given frame.
     /// 
-    /// We support more options than traditional onion-skinning:
     /// 1. The configuration is per-drawing (each has its own InfosFading object), even if most of the time the global value from preferences is used.
     /// 2. Option to stay fully opaque throughout the entire video.
     /// 3. Option to stay fully opaque for a number of frames.
@@ -291,18 +290,21 @@ namespace Kinovea.Services
             if (alwaysVisible)
                 return 1.0f * masterFactor;
 
-            double opaqueTimestamps = (opaqueFrames - 1) * averageTimeStampsPerFrame;
+            // For attached drawings the reference timestamp is always somewhere inside the video.
+            // For detached drawing, it may be long.MaxValue, by default we don't fade away from these drawings.
             long opaqueStart = referenceTimestamp;
-            long opaqueEnd = (long)Math.Round(opaqueStart + opaqueTimestamps);
+            if (opaqueStart == long.MaxValue)
+                return 1.0f * masterFactor;
 
+            double opaqueTimestamps = (opaqueFrames - 1) * averageTimeStampsPerFrame;
+            long opaqueEnd = (long)Math.Round(opaqueStart + opaqueTimestamps);
             if ((queryTimestamp >= opaqueStart) && (queryTimestamp <= opaqueEnd))
                 return 1.0f * masterFactor;
 
-            long distanceTimestamps;
-            if (queryTimestamp < opaqueStart)
-                distanceTimestamps = opaqueStart - queryTimestamp;
-            else
-                distanceTimestamps = queryTimestamp - opaqueEnd;
+            // We are before the start or after the end of a well defined opaque section.
+            long distanceTimestamps = (queryTimestamp < opaqueStart) 
+                ? opaqueStart - queryTimestamp 
+                : queryTimestamp - opaqueEnd;
 
             double fadingTimestamps = fadingFrames * averageTimeStampsPerFrame;
             double factor = 1.0f - (distanceTimestamps / fadingTimestamps);
