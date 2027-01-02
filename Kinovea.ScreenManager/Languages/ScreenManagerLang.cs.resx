@@ -1747,4 +1747,37 @@
   <data name="infobar_Drops0" xml:space="preserve">
     <value>Výpadky:{0}</value>
   </data>
+  <data name="DataAnalysis_TimeAxisSeconds" xml:space="preserve">
+    <value>Čas (s)</value>
+  </data>
+  <data name="mnuShowInKinematicsPanel" xml:space="preserve">
+    <value>Zobrazit v panelu kinematiky</value>
+  </data>
+  <data name="KinematicsPanel_Refresh" xml:space="preserve">
+    <value>Aktualizovat</value>
+  </data>
+  <data name="KinematicsPanel_Export" xml:space="preserve">
+    <value>Exportovat</value>
+  </data>
+  <data name="KinematicsPanel_Statistics" xml:space="preserve">
+    <value>Statistiky</value>
+  </data>
+  <data name="KinematicsPanel_Refit" xml:space="preserve">
+    <value>Přizpůsobit graf trajektorii</value>
+  </data>
+  <data name="KinematicsPanel_NoTrajectory" xml:space="preserve">
+    <value>V tomto videu není žádná trajektorie.</value>
+  </data>
+  <data name="KinematicsPanel_NoData" xml:space="preserve">
+    <value>Pro tuto trajektorii zatím nejsou k dispozici údaje o rychlosti.</value>
+  </data>
+  <data name="KinematicsPanel_Max" xml:space="preserve">
+    <value>max</value>
+  </data>
+  <data name="KinematicsPanel_Min" xml:space="preserve">
+    <value>min</value>
+  </data>
+  <data name="ToolTip_ShowKinematicsPanel" xml:space="preserve">
+    <value>Zobrazit panel kinematiky</value>
+  </data>
 </root>
