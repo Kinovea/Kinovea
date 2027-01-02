@@ -360,22 +360,20 @@ namespace Kinovea.ScreenManager
         }
 
         /// <summary>
-        /// Takes a point in image space and returns it in world space.
-        /// This function takes a time and performs the transformation using 
-        /// the state of the calibration object and of the system origin at that time.
+        /// Takes a point in image space at a certain time and returns it in world space.
+        /// This function performs the transformation using the state of the calibration object 
+        /// if any, and takes into account the location of the system origin at that time.
         /// </summary>
         public PointF GetPointAtTime(PointF p, long time)
         {
-            if (calibratorType == CalibratorType.None || calibrationDrawingId == Guid.Empty)
-                return GetPoint(p);
 
             PointF result;
             PointF query = distortionHelper.Undistort(p);
 
             // Tracking mechanics.
             // Both the calibration object and the system's origin can be tracked, but not at the same time.
-            // If they are both tracked, the calibration object takes precedence and redefines the origin.
-            bool trackedCalibrator = hasTrackingData(calibrationDrawingId);
+            // The calibration object takes precedence and redefines the origin.
+            bool trackedCalibrator = calibratorType != CalibratorType.None && calibrationDrawingId != Guid.Empty && hasTrackingData(calibrationDrawingId);
             if (trackedCalibrator)
             {
                 // Get the state of the calibration object at the specified time, and init a temporary calibrator object.
@@ -395,7 +393,7 @@ namespace Kinovea.ScreenManager
             }
             else
             {
-                // In this case we just use the static calibration.
+                // In this case we just use the static calibration, if any.
                 // However the system's origin might still be tracked so get its value for that time.
                 PointF origin = distortionHelper.Undistort(getCalibrationOrigin(time));
 
