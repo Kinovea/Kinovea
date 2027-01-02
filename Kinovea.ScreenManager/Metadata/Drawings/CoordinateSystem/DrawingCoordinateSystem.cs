@@ -104,7 +104,7 @@ namespace Kinovea.ScreenManager
         private StyleElements styleElements = new StyleElements();
         private StyleData styleData = new StyleData();
 
-        private bool originDirty;
+        private bool calibrationDirty;   // true when the origin was moved from tracking update.
         private bool trackingUpdate;
 
         private const int axesAlpha = 255;
@@ -312,7 +312,7 @@ namespace Kinovea.ScreenManager
             if (!points.ContainsKey(name))
                 throw new ArgumentException("This point is not bound.");
 
-            originDirty = value != points[name];
+            calibrationDirty = value != points[name];
             points[name] = value;
         }
         private void SignalTrackablePointMoved()
@@ -329,14 +329,14 @@ namespace Kinovea.ScreenManager
         #region ICalibratable implementation
         public void AfterAllTrackablePointsSet()
         {
-            if (originDirty)
+            if (calibrationDirty)
             {
                 trackingUpdate = true;
-                CalibrationHelper.SetOrigin(points["0"]);
+                CalibrationHelper?.SetOrigin(points["0"]);
                 trackingUpdate = false;
             }
 
-            originDirty = false;
+            calibrationDirty = false;
         }
         #endregion
 

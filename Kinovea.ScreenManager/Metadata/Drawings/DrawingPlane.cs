@@ -125,7 +125,10 @@ namespace Kinovea.ScreenManager
         private float planeWidth;                                               // width and height of rectangle in plane system.
         private float planeHeight;
         private bool planeIsConvex = true;
-        
+
+        // true when calibration was invalidated by trackability.
+        private bool calibrationDirty = false;
+
         // Options
         private bool showGrid = true;
         private bool showXLine = false;
@@ -692,9 +695,13 @@ namespace Kinovea.ScreenManager
         }
         public void SetTrackablePointValue(string name, PointF value, long trackingTimestamps)
         {
-            int p = int.Parse(name);
-            quadImage[p] = new PointF(value.X, value.Y);
+            int index = int.Parse(name);
+            PointF pointValue = new PointF(value.X, value.Y);
+
+            calibrationDirty |= (quadImage[index] != pointValue);
+            quadImage[index] = pointValue;
             this.trackingTimestamps = trackingTimestamps;
+            
             planeIsConvex = quadImage.IsConvex;
         }
         private void SignalAllTrackablePointsMoved()
@@ -717,7 +724,12 @@ namespace Kinovea.ScreenManager
         #region ICalibratable implementation
         public void AfterAllTrackablePointsSet()
         {
-            CalibrationHelper.CalibrationByPlane_Update(Id, quadImage);
+            if (calibrationDirty)
+            {
+                CalibrationHelper.CalibrationByPlane_Update(Id, quadImage);
+            }
+
+            calibrationDirty = false;
         }
         #endregion
 

@@ -114,6 +114,9 @@ namespace Kinovea.ScreenManager
         private bool initializing = true;
         private bool measureInitialized;
 
+        // true when calibration was invalidated by trackability.
+        private bool calibrationDirty; 
+
         // Decoration
         private StyleElements styleElements = new StyleElements();
         private StyleData styleData = new StyleData();
@@ -321,7 +324,7 @@ namespace Kinovea.ScreenManager
             }
 
             if (CalibrationHelper != null)
-                CalibrationHelper.CalibrationByLine_Update(Id, points["a"], points["b"]);
+                CalibrationHelper?.CalibrationByLine_Update(Id, points["a"], points["b"]);
         }
         public override void MoveDrawing(float dx, float dy, Keys modifiers)
         {
@@ -483,6 +486,7 @@ namespace Kinovea.ScreenManager
             if(!points.ContainsKey(name))
                 throw new ArgumentException("This point is not bound.");
             
+            calibrationDirty |= (value != points[name]);
             points[name] = value;
             this.trackingTimestamps = trackingTimestamps;
         }
@@ -506,7 +510,12 @@ namespace Kinovea.ScreenManager
         #region ICalibratable implementation
         public void AfterAllTrackablePointsSet()
         {
-            CalibrationHelper?.CalibrationByLine_Update(Id, points["a"], points["b"]);
+            if (calibrationDirty)
+            {
+                CalibrationHelper?.CalibrationByLine_Update(Id, points["a"], points["b"]);
+            }
+
+            calibrationDirty = false;
         }
         #endregion
 
